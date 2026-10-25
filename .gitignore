@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+instance/config.py
+instance/uploads/
+instance/games/
+*.fdb
+*.fbk
+.env

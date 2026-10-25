@@ -1,0 +1,6 @@
+Flask
+Werkzeug
+fdb
+Pillow
+qrcode
+gunicorn

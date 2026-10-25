@@ -1,0 +1,59 @@
+{% extends 'quiz_base.html' %}
+
+{% block title %}Ожидание викторины{% endblock %}
+
+{% block content %}
+<h1>Ожидание викторины</h1>
+
+{% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+
+{% elif player %}
+  <h2>{{ player['TITLE'] }}</h2>
+
+  <p>
+    Участник: <strong>{{ player['PLAYER_NAME'] }}</strong>
+  </p>
+
+  <p>
+    PIN: <strong>{{ player['PIN_CODE'] }}</strong>
+  </p>
+
+  <p>
+    Статус:
+    <strong id="game-status">
+      {{ player['STATUS'] | status_ru }}
+    </strong>
+  </p>
+
+  <p id="game-message">Вы подключены к викторине.</p>
+
+  <p id="game-timer" hidden>
+    До следующего этапа:
+    <strong id="timer-value">0</strong> с.
+  </p>
+
+  <p id="timer-error" role="status"></p>
+
+  <div
+    id="timer-settings"
+    data-url="{{ url_for('timer.player_state') }}"
+    data-status="{{ player['STATUS'] }}"
+  ></div>
+
+  <script
+    src="{{ url_for('static', filename='timer.js') }}"
+    defer
+  ></script>
+{% endif %}
+
+<form method="post" action="{{ url_for('participant.leave') }}">
+  <input
+    type="hidden"
+    name="csrf_token"
+    value="{{ csrf_token() }}"
+  >
+
+  <button type="submit">Выйти из викторины</button>
+</form>
+{% endblock %}

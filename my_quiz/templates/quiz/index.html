@@ -1,0 +1,30 @@
+{% extends 'quiz_base.html' %}
+
+{% block title %}Мои викторины{% endblock %}
+
+{% block content %}
+<h1>Мои викторины</h1>
+
+{% for quiz in quizzes %}
+  <article>
+    <h2>
+      <a href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}">
+        {{ quiz['TITLE'] }}
+      </a>
+    </h2>
+
+    <p>
+      PIN: {{ quiz['PIN_CODE'] }}
+      · Состояние: {{ quiz['STATUS'] | status_ru }}
+    </p>
+  </article>
+{% else %}
+  <p>Пока нет викторин.</p>
+{% endfor %}
+
+<div style="text-align: center; margin-top: 30px;">
+  <form method="get" action="{{ url_for('quiz.create') }}">
+    <button type="submit">Создать викторину</button>
+  </form>
+</div>
+{% endblock %}

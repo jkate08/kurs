@@ -1,0 +1,48 @@
+{% extends 'quiz_base.html' %}
+{% block title %}Настройки викторины{% endblock %}
+{% block content %}
+{% macro value(name, key, default='') -%}
+{{ request.form.get(name, (quiz[key] if quiz and quiz[key] is not none else default)) }}
+{%- endmacro %}
+<h1>{{ 'Изменить' if quiz else 'Создать' }} викторину</h1>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset><legend>Основная информация</legend>
+    <label>Название <input name="title" maxlength="150" required value="{{ value('title', 'TITLE') }}"></label>
+    <label>Описание <textarea name="description" maxlength="800" rows="4">{{ value('description', 'DESCRIPTION') }}</textarea></label>
+    <label>Обложка PNG/JPEG, до 5 МБ <input type="file" name="cover" accept="image/png,image/jpeg"></label>
+    {% if quiz and quiz['COVER_PATH'] %}<p>Чтобы сохранить текущую обложку, не выбирайте новый файл.</p>{% endif %}
+  </fieldset>
+  <fieldset><legend>Время запуска</legend>
+    {% set start = value('start_mode', 'START_MODE', 'manual') %}
+    <label>Способ запуска <select name="start_mode">
+      <option value="manual" {% if start == 'manual' %}selected{% endif %}>Вручную</option>
+      <option value="scheduled" {% if start == 'scheduled' %}selected{% endif %}>По расписанию</option>
+    </select></label>
+    <label>Дата и время сервера (для расписания)
+      <input type="datetime-local" name="start_date" value="{{ request.form.get('start_date', quiz['START_DATE'].strftime('%Y-%m-%dT%H:%M') if quiz and quiz['START_DATE'] else '') }}">
+    </label>
+    <label>Обратный отсчёт, секунд <input type="number" name="countdown_seconds" min="0" max="3600" required value="{{ value('countdown_seconds', 'COUNTDOWN_SECONDS', 10) }}"></label>
+    <label>Время ответа, секунд <input type="number" name="timer" min="1" max="3600" required value="{{ value('timer', 'TIMER', 30) }}"></label>
+    <label>Показ результата, секунд <input type="number" name="reveal_time_seconds" min="0" max="3600" required value="{{ value('reveal_time_seconds', 'REVEAL_TIME_SECONDS', 5) }}"></label>
+  </fieldset>
+  <fieldset><legend>Доступ игроков</legend>
+    <p>Игроки входят по PIN-коду и имени без регистрации, пока открыт вход. После запуска новые участники не подключаются.</p>
+  </fieldset>
+  <fieldset><legend>Правила игры</legend>
+    {% set scoring = value('scoring_mode', 'SCORING_MODE', 'fixed') %}
+    <label>Начисление очков <select name="scoring_mode">
+      <option value="fixed" {% if scoring == 'fixed' %}selected{% endif %}>Фиксированные очки</option>
+      <option value="speed" {% if scoring == 'speed' %}selected{% endif %}>С учётом скорости</option>
+    </select></label>
+    {% set leaderboard = request.form.get('show_leaderboard') == 'on' if request.method == 'POST' else (quiz['SHOW_LEADERBOARD'] if quiz else true) %}
+    <label><input type="checkbox" name="show_leaderboard" {% if leaderboard %}checked{% endif %}> Показывать рейтинг игрокам</label>
+  </fieldset>
+  <button type="submit">Сохранить</button>
+</form>
+{% endblock %}
+
+
+
+
+

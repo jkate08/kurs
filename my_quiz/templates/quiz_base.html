@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% block title %}майКвиз{% endblock %}</title>
+
+  <style>
+    body {
+      font: 17px Arial, sans-serif;
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 0 18px;
+      line-height: 1.5;
+      background: #f7f6fb;
+      color: #242238;
+    }
+
+    nav,
+    main {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    nav a {
+      margin-right: 18px;
+    }
+
+    a {
+      color: #5939af;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0;
+    }
+
+    input:not([type=checkbox]):not([type=hidden]),
+    textarea,
+    select {
+      display: block;
+      padding: 9px;
+      width: 95%;
+      max-width: 600px;
+      font: inherit;
+    }
+
+    button {
+      padding: 10px 18px;
+      margin: 8px 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    fieldset {
+      margin: 16px 0;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+
+    .notice {
+      background: #fff2cc;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    .pin {
+      font-size: 36px;
+      letter-spacing: 5px;
+    }
+
+    {% if request.endpoint == 'participant.join' %}
+      nav,
+      main {
+        text-align: center;
+      }
+
+      main form {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+      }
+
+      main input:not([type=hidden]) {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+        margin: 8px auto 0;
+      }
+
+      main button {
+        display: block;
+        margin: 20px auto 0;
+      }
+
+      main .error {
+        display: block;
+        margin-top: 8px;
+      }
+    {% endif %}
+
+{% if request.endpoint == 'quiz.index' %}
+  nav,
+  main {
+    text-align: center;
+  }
+{% endif %}
+  </style>
+</head>
+
+<body>
+  <nav>
+    {% if request.endpoint != 'participant.join' %}
+      <a href="{{ url_for('participant.join') }}">
+        Войти в игру
+      </a>
+    {% endif %}
+
+    {% if g.user %}
+
+    {% if request.endpoint != 'quiz.index' %}
+  <a href="{{ url_for('quiz.index') }}">
+    Мои викторины
+  </a>
+{% endif %}
+
+      <span>{{ g.user['FIRST_NAME'] }}</span>
+
+      <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Выход</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">
+        Вход создателя
+      </a>
+
+      <a href="{{ url_for('auth.register') }}">Регистрация</a>
+    {% endif %}
+  </nav>
+
+  {% for message in get_flashed_messages() %}
+    <p class="notice">{{ message }}</p>
+  {% endfor %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

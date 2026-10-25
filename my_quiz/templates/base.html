@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} — майКвиз</title>
+
+  <style>
+    .auth-window {
+      width: 340px;
+      max-width: 100%;
+      box-sizing: border-box;
+      margin: 60px auto;
+      padding: 24px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .auth-window h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .auth-window label {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .auth-window input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px;
+      font: inherit;
+    }
+
+    .auth-window button {
+      display: block;
+      margin: 20px auto 0;
+      padding: 6px 18px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .auth-links {
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+  {% if request.endpoint != 'participant.join' %}
+    <a href="{{ url_for('participant.join') }}">Войти в игру</a>
+  {% endif %}
+
+  {% if g.user %}
+    <a href="{{ url_for('quiz.index') }}">Мои викторины</a>
+    <span>{{ g.user['FIRST_NAME'] }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Выход</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('auth.login') }}">Вход создателя</a>
+
+    {% if request.endpoint != 'participant.join' %}
+      <a href="{{ url_for('auth.register') }}">Регистрация</a>
+    {% endif %}
+  {% endif %}
+</nav>
+
+  <main class="auth-window">
+    {% block header %}{% endblock %}
+
+    {% for message in get_flashed_messages() %}
+      <p>{{ message }}</p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

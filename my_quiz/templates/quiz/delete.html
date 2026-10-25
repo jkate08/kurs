@@ -1,0 +1,12 @@
+{% extends 'quiz_base.html' %}
+{% block title %}Удаление викторины{% endblock %}
+{% block content %}
+<h1>Удалить «{{ quiz['TITLE'] }}»?</h1>
+<p>Будут удалены викторина, её вопросы, варианты, участники и ответы. Сначала завершите игру или закройте вход. Действие необратимо.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label><input type="checkbox" name="confirm" value="yes" required> Подтверждаю удаление</label>
+  <button type="submit">Удалить</button>
+</form>
+<a href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}">Отмена</a>
+{% endblock %}

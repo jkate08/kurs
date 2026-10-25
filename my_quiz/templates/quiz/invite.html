@@ -1,0 +1,127 @@
+{% extends 'quiz_base.html' %}
+
+{% block title %}Приглашение игроков{% endblock %}
+
+{% block content %}
+<h1>{{ quiz['TITLE'] }}</h1>
+
+{% if quiz['COVER_PATH'] %}
+  <img
+    width="450"
+    src="{{ url_for('quiz.cover', filename=quiz['COVER_PATH'].split('/')[-1]) }}"
+    alt="Обложка викторины"
+  >
+{% endif %}
+
+<p>{{ quiz['DESCRIPTION'] or '' }}</p>
+
+<p>
+  Состояние:
+  <strong id="game-status">
+    {{ quiz['STATUS'] | status_ru }}
+  </strong>
+</p>
+
+<p class="pin">{{ quiz['PIN_CODE'] }}</p>
+
+<img
+  width="220"
+  src="{{ url_for('quiz.qr', quiz_id=quiz['ID']) }}"
+  alt="QR-код подключения"
+>
+
+<p>
+  <a href="{{ join_url }}">{{ join_url }}</a>
+</p>
+
+<p id="game-timer" hidden>
+  До следующего этапа:
+  <strong id="timer-value">0</strong> с.
+</p>
+
+<p id="timer-error" role="status"></p>
+
+<form
+  method="post"
+  action="{{ url_for('quiz.admission', quiz_id=quiz['ID']) }}"
+>
+  <input
+    type="hidden"
+    name="csrf_token"
+    value="{{ csrf_token() }}"
+  >
+
+  <div data-states="draft">
+    <button name="action" value="open">
+      Открыть вход участников
+    </button>
+  </div>
+
+  <div data-states="waiting">
+    <button name="action" value="close">
+      Закрыть вход
+    </button>
+
+    <button name="action" value="start">
+      Начать игру сейчас
+    </button>
+  </div>
+
+  <div data-states="waiting countdown question reveal">
+    <button name="action" value="finish">
+      Завершить игру
+    </button>
+  </div>
+</form>
+
+<form
+  method="post"
+  action="{{ url_for('quiz.admission', quiz_id=quiz['ID']) }}"
+  data-states="finished"
+>
+  <input
+    type="hidden"
+    name="csrf_token"
+    value="{{ csrf_token() }}"
+  >
+
+  <p>
+    Повторная игра удалит прежних участников и ответы.
+    Вопросы сохранятся.
+  </p>
+
+  <label>
+    <input type="checkbox" name="confirm" value="yes" required>
+    Подтверждаю сброс участников и ответов
+  </label>
+
+  <button name="action" value="reset">
+    Подготовить повторную игру
+  </button>
+</form>
+
+<div data-states="draft finished">
+  <p>
+    <a href="{{ url_for('quiz.edit', quiz_id=quiz['ID']) }}">
+      Изменить настройки
+    </a>
+  </p>
+
+  <p>
+    <a href="{{ url_for('quiz.delete', quiz_id=quiz['ID']) }}">
+      Удалить викторину
+    </a>
+  </p>
+</div>
+
+<div
+  id="timer-settings"
+  data-url="{{ url_for('timer.creator_state', quiz_id=quiz['ID']) }}"
+  data-status="{{ quiz['STATUS'] }}"
+></div>
+
+<script
+  src="{{ url_for('static', filename='timer.js') }}"
+  defer
+></script>
+{% endblock %}

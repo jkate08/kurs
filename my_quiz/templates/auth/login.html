@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход{% endblock %}
+
+{% block header %}
+  <h2>Вход</h2>
+{% endblock %}
+
+{% block content %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>
+    <label for="email">Электронная почта</label>
+    <input
+      type="email"
+      name="email"
+      id="email"
+      maxlength="100"
+      autocomplete="username"
+      value="{{ request.form.get('email', '') }}"
+      required
+    >
+  </p>
+
+  <p>
+    <label for="password">Пароль</label>
+    <input
+      type="password"
+      name="password"
+      id="password"
+      autocomplete="current-password"
+      required
+    >
+  </p>
+
+  <button type="submit">Войти</button>
+</form>
+
+<p class="auth-links">
+  Нет аккаунта?
+  <a href="{{ url_for('auth.register') }}">Регистрация</a>
+</p>
+{% endblock %}
