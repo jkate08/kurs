@@ -2,13 +2,14 @@ import re
 
 import fdb
 from flask import (
-    Blueprint, current_app, flash, redirect, render_template,
+    Blueprint, current_app, flash, jsonify, redirect, render_template,
     request, session, url_for,
 )
 
 from my_quiz.db import get_db
 from my_quiz.security import check_csrf
 from my_quiz.game import refresh_game
+from my_quiz.gameplay import save_answer
 
 bp = Blueprint('participant', __name__, url_prefix='/play')
 PIN_PATTERN = re.compile(r'[0-9]{1,10}')
@@ -44,6 +45,7 @@ def _current_player(cursor):
         refresh_game(quiz)
         player['STATUS'] = quiz['STATUS']
         player['SECONDS_LEFT'] = quiz.get('SECONDS_LEFT')
+        player['QUIZ'] = quiz
     return player
 
 @bp.route('/join', methods=('GET', 'POST'))
@@ -165,6 +167,28 @@ def waiting():
 def leave():
     check_csrf()
     # Участник остаётся в сессии для возвращения без новой записи в БД.
-    flash('Вы вышли со страницы игры. По тому же PIN можно вернуться.')
     return redirect(url_for('home'))
 
+
+
+@bp.route('/answer', methods=('POST',))
+def answer():
+    check_csrf()
+    db = None
+    try:
+        db = get_db()
+        player = _current_player(db.cursor())
+        if player is None:
+            return jsonify(error='Подключение не найдено. Войдите заново.'), 401
+        save_answer(player, request.form)
+        db.commit()
+        response = jsonify(ok=True)
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except ValueError as error:
+        _rollback(db)
+        return jsonify(error=str(error)), 409
+    except fdb.DatabaseError:
+        _rollback(db)
+        current_app.logger.exception('Ошибка сохранения ответа')
+        return jsonify(error='Не удалось сохранить ответ. Повторите отправку.'), 503

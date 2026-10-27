@@ -79,4 +79,7 @@ def create_app(test_config=None):
     from . import timer
     app.register_blueprint(timer.bp)
 
+    from . import questions
+    app.register_blueprint(questions.bp)
+
     return app

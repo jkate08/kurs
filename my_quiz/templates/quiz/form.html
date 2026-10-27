@@ -1,48 +1,557 @@
 {% extends 'quiz_base.html' %}
+
 {% block title %}Настройки викторины{% endblock %}
-{% block content %}
-{% macro value(name, key, default='') -%}
-{{ request.form.get(name, (quiz[key] if quiz and quiz[key] is not none else default)) }}
-{%- endmacro %}
-<h1>{{ 'Изменить' if quiz else 'Создать' }} викторину</h1>
-<form method="post" enctype="multipart/form-data">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <fieldset><legend>Основная информация</legend>
-    <label>Название <input name="title" maxlength="150" required value="{{ value('title', 'TITLE') }}"></label>
-    <label>Описание <textarea name="description" maxlength="800" rows="4">{{ value('description', 'DESCRIPTION') }}</textarea></label>
-    <label>Обложка PNG/JPEG, до 5 МБ <input type="file" name="cover" accept="image/png,image/jpeg"></label>
-    {% if quiz and quiz['COVER_PATH'] %}<p>Чтобы сохранить текущую обложку, не выбирайте новый файл.</p>{% endif %}
-  </fieldset>
-  <fieldset><legend>Время запуска</legend>
-    {% set start = value('start_mode', 'START_MODE', 'manual') %}
-    <label>Способ запуска <select name="start_mode">
-      <option value="manual" {% if start == 'manual' %}selected{% endif %}>Вручную</option>
-      <option value="scheduled" {% if start == 'scheduled' %}selected{% endif %}>По расписанию</option>
-    </select></label>
-    <label>Дата и время сервера (для расписания)
-      <input type="datetime-local" name="start_date" value="{{ request.form.get('start_date', quiz['START_DATE'].strftime('%Y-%m-%dT%H:%M') if quiz and quiz['START_DATE'] else '') }}">
-    </label>
-    <label>Обратный отсчёт, секунд <input type="number" name="countdown_seconds" min="0" max="3600" required value="{{ value('countdown_seconds', 'COUNTDOWN_SECONDS', 10) }}"></label>
-    <label>Время ответа, секунд <input type="number" name="timer" min="1" max="3600" required value="{{ value('timer', 'TIMER', 30) }}"></label>
-    <label>Показ результата, секунд <input type="number" name="reveal_time_seconds" min="0" max="3600" required value="{{ value('reveal_time_seconds', 'REVEAL_TIME_SECONDS', 5) }}"></label>
-  </fieldset>
-  <fieldset><legend>Доступ игроков</legend>
-    <p>Игроки входят по PIN-коду и имени без регистрации, пока открыт вход. После запуска новые участники не подключаются.</p>
-  </fieldset>
-  <fieldset><legend>Правила игры</legend>
-    {% set scoring = value('scoring_mode', 'SCORING_MODE', 'fixed') %}
-    <label>Начисление очков <select name="scoring_mode">
-      <option value="fixed" {% if scoring == 'fixed' %}selected{% endif %}>Фиксированные очки</option>
-      <option value="speed" {% if scoring == 'speed' %}selected{% endif %}>С учётом скорости</option>
-    </select></label>
-    {% set leaderboard = request.form.get('show_leaderboard') == 'on' if request.method == 'POST' else (quiz['SHOW_LEADERBOARD'] if quiz else true) %}
-    <label><input type="checkbox" name="show_leaderboard" {% if leaderboard %}checked{% endif %}> Показывать рейтинг игрокам</label>
-  </fieldset>
-  <button type="submit">Сохранить</button>
-</form>
+
+{% block navigation %}
+  <!-- список викторин слева -->
+  <a class="quizzes-link" href="{{ url_for('quiz.index') }}">
+    Мои викторины
+  </a>
+
+  <!-- вход в игру по центру -->
+  <a class="play-link" href="{{ url_for('home') }}">
+    Войти в игру
+  </a>
+
+  <!-- имя и выход справа -->
+  <div class="creator-menu">
+    <span class="creator-name">
+      {{ g.user['FIRST_NAME'] }}
+    </span>
+
+    <form
+      class="exit-form"
+      method="post"
+      action="{{ url_for('auth.logout') }}"
+    >
+      <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+      >
+
+      <button type="submit">Выход</button>
+    </form>
+  </div>
 {% endblock %}
 
+{% block content %}
+<style>
+  /* фон страницы */
+  body {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: #b7c6f5;
+    background-image: url("{{ url_for('static', filename='images/quiz-background.png') }}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    font-family: Arial, sans-serif;
+  }
+
+  /* верхняя панель */
+  nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    margin: 0;
+    padding: 12px 24px;
+    border-radius: 0;
+    background: #57a8c07a;
+  }
+
+  /* прозрачные кнопки панели */
+  nav .quizzes-link,
+  nav .play-link,
+  .exit-form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 24px;
+    box-sizing: border-box;
+    border: 1px solid white;
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    font: 600 16px Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  nav .quizzes-link {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  nav .play-link {
+    grid-column: 2;
+  }
+
+  /* имя и выход */
+  .creator-menu {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    color: white;
+  }
+
+  .creator-name {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .exit-form {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  nav .quizzes-link:hover,
+  nav .play-link:hover,
+  .exit-form button:hover {
+    border-color: #60bf54;
+    background: transparent;
+    text-decoration: none;
+  }
+
+  /* выделение кнопок панели с клавиатуры */
+  nav a:focus-visible,
+  .exit-form button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+
+  /* уведомления */
+  .notice {
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin: 24px auto;
+    padding: 12px 24px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: #fff2cc;
+    color: #30253f;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* белая область настроек */
+  main {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 30px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: white;
+    color: #242238;
+  }
+
+  h1 {
+    margin-top: 0;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  /* рамки разделов */
+  .settings-section {
+    margin: 24px 0;
+    padding: 24px;
+    border: 1px solid #d9d6e3;
+    border-radius: 12px;
+    background: #faf9fd;
+  }
+
+  /* заголовки внутри рамок */
+  .section-title {
+    margin: 0 0 24px;
+    color: #242238;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* подписи полей */
+  .settings-form label {
+    display: block;
+    margin: 18px 0 8px;
+  }
+
+  /* поля ввода */
+  .settings-form input:not([type=checkbox]):not([type=hidden]),
+  .settings-form textarea,
+  .settings-form select {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    border: 1px solid #bdb7cd;
+    border-radius: 8px;
+    background: white;
+    color: #242238;
+    font: inherit;
+  }
+
+  .settings-form textarea {
+    resize: vertical;
 
 
+}
+
+  /* выбор обложки */
+  .settings-form input[type=file]::file-selector-button {
+    margin-right: 12px;
+    padding: 9px 14px;
+    border: 1px solid #896bb0;
+    border-radius: 8px;
+    background: white;
+    color: #5939af;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* поля длительности в одном ряду */
+  .settings-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  /* пояснения */
+  .settings-help {
+    margin: 12px 0 0;
+    color: #625d70;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* флажок рейтинга */
+  .settings-form .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .checkbox-label input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #60bf54;
+  }
+
+  /* нижние кнопки */
+  .form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 30px;
+  }
+
+  .save-button,
+  .cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 24px;
+    box-sizing: border-box;
+    border: 1px solid;
+    border-radius: 8px;
+    font: 600 16px Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* отмена слева */
+  .cancel-button {
+    border-color: #896bb0;
+    background: transparent;
+    color: #5939af;
+  }
+
+  .cancel-button:hover {
+    background: #f2edf8;
+  }
+
+  /* сохранение справа */
+  .save-button {
+    margin-left: auto;
+    border-color: #60bf54;
+    background: #60bf54;
+    color: white;
+  }
+
+  .save-button:hover {
+    border-color: #50aa45;
+    background: #50aa45;
+  }
+
+  .save-button:focus-visible,
+  .cancel-button:focus-visible {
+    outline: 2px solid #896bb0;
+    outline-offset: 3px;
+  }
+
+  /* оформление на небольших экранах */
+  @media (max-width: 700px) {
+    nav {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    nav .quizzes-link,
+    nav .play-link {
+      grid-column: 1;
+      justify-self: center;
+    }
+
+    .creator-menu {
+      grid-column: 1;
+      justify-self: end;
+    }
+
+    nav .quizzes-link,
+    nav .play-link,
+    .exit-form button {
+      padding: 0 16px;
+      font-size: 14px;
+    }
+
+    main {
+      margin: 24px 12px;
+      padding: 24px 16px;
+    }
+
+    .settings-section {
+      padding: 20px 16px;
+    }
+
+    .settings-row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>
+
+<!-- восстановление введенных значений -->
+{% macro value(name, key, default='') -%}
+  {{ request.form.get(name, (quiz[key] if quiz and quiz[key] is not none else default)) }}
+{%- endmacro %}
+
+<h1>
+  {{ 'Изменить викторину' if quiz else 'Создать викторину' }}
+</h1>
+
+<!-- форма настроек -->
+<form class="settings-form" method="post" enctype="multipart/form-data">
+  <input
+    type="hidden"
+    name="csrf_token"
+    value="{{ csrf_token() }}"
+  >
+
+  <!-- основная информация -->
+  <section class="settings-section" aria-labelledby="info-title">
+    <h2 class="section-title" id="info-title">
+      Основная информация
+    </h2>
+
+    <label>
+      Название
+
+      <input
+        type="text"
+        name="title"
+        maxlength="150"
+        value="{{ value('title', 'TITLE') }}"
+        required
+      >
+    </label>
+
+    <label>
+      Описание
+
+      <textarea
+        name="description"
+        maxlength="800"
+        rows="4"
+      >{{ value('description', 'DESCRIPTION') }}</textarea>
+    </label>
+
+    <label>
+      Обложка PNG/JPEG, до 5 МБ
+
+      <input
+        type="file"
+        name="cover"
+        accept="image/png,image/jpeg"
+      >
+    </label>
+
+    {% if quiz and quiz['COVER_PATH'] %}
+      <p class="settings-help">
+        Чтобы сохранить текущую обложку, не выбирайте новый файл.
+      </p>
+    {% endif %}
+  </section>
+
+  <!-- время запуска -->
+  <section class="settings-section" aria-labelledby="time-title">
+    <h2 class="section-title" id="time-title">
+      Время запуска
+    </h2>
+
+    {% set start =
 
 
+value('start_mode', 'START_MODE', 'manual') %}
+
+    <label>
+      Способ запуска
+
+      <select name="start_mode">
+        <option
+          value="manual"
+          {% if start == 'manual' %}selected{% endif %}
+        >
+          Вручную
+        </option>
+
+        <option
+          value="scheduled"
+          {% if start == 'scheduled' %}selected{% endif %}
+        >
+          По расписанию
+        </option>
+      </select>
+    </label>
+
+    <label>
+      Дата и время сервера для запуска по расписанию
+
+      <input
+        type="datetime-local"
+        name="start_date"
+        value="{{ request.form.get('start_date', quiz['START_DATE'].strftime('%Y-%m-%dT%H:%M') if quiz and quiz['START_DATE'] else '') }}"
+      >
+    </label>
+
+    <div class="settings-row">
+      <label>
+        Обратный отсчёт, секунд
+
+        <input
+          type="number"
+          name="countdown_seconds"
+          min="0"
+          max="3600"
+          value="{{ value('countdown_seconds', 'COUNTDOWN_SECONDS', 10) }}"
+          required
+        >
+      </label>
+
+      <label>
+        Время ответа, секунд
+
+        <input
+          type="number"
+          name="timer"
+          min="1"
+          max="3600"
+          value="{{ value('timer', 'TIMER', 30) }}"
+          required
+        >
+      </label>
+
+      <label>
+        Показ результата, секунд
+
+        <input
+          type="number"
+          name="reveal_time_seconds"
+          min="0"
+          max="3600"
+          value="{{ value('reveal_time_seconds', 'REVEAL_TIME_SECONDS', 5) }}"
+          required
+        >
+      </label>
+    </div>
+  </section>
+
+  <!-- правила игры -->
+  <section class="settings-section" aria-labelledby="rules-title">
+    <h2 class="section-title" id="rules-title">
+      Правила игры
+    </h2>
+
+    {% set scoring = value('scoring_mode', 'SCORING_MODE', 'fixed') %}
+
+    <label>
+      Начисление очков
+
+      <select name="scoring_mode">
+        <option
+          value="fixed"
+          {% if scoring == 'fixed' %}selected{% endif %}
+        >
+          Фиксированные очки
+        </option>
+
+        <option
+          value="speed"
+          {% if scoring == 'speed' %}selected{% endif %}
+        >
+          С учётом скорости
+        </option>
+      </select>
+    </label>
+
+    <p class="settings-help">
+      В фиксированном режиме правильный ответ даёт очки,
+      указанные в вопросе. В режиме скорости количество
+      очков зависит от времени ответа.
+    </p>
+
+    {% set leaderboard = request.form.get('show_leaderboard') == 'on' if request.method == 'POST' else (quiz['SHOW_LEADERBOARD'] if quiz else true) %}
+
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        name="show_leaderboard"
+        {% if leaderboard %}checked{% endif %}
+      >
+      Показывать рейтинг игрокам
+    </label>
+  </section>
+
+  <!-- отмена слева и сохранение справа -->
+  <div class="form-actions">
+    <a
+      class="cancel-button"
+      href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) if quiz else url_for('quiz.index') }}"
+    >
+      Отмена
+    </a>
+
+    <button class="save-button" type="submit">
+      {{ 'Сохранить изменения' if quiz else 'Создать викторину' }}
+    </button>
+  </div>
+</form>
+{% endblock %}

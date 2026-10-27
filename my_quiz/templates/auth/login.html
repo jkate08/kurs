@@ -1,43 +1,293 @@
-{% extends 'base.html' %}
+{% extends 'quiz_base.html' %}
 
-{% block title %}Вход{% endblock %}
+{% block title %}Вход создателя{% endblock %}
 
-{% block header %}
-  <h2>Вход</h2>
+{% block navigation %}
+  <a class="home-button" href="{{ url_for('home') }}">
+    Главная
+  </a>
+
+  <a class="register-button" href="{{ url_for('auth.register') }}">
+    Регистрация
+  </a>
 {% endblock %}
 
 {% block content %}
-<form method="post">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <p>
-    <label for="email">Электронная почта</label>
+<style>
+  /* голубой фон страницы входа */
+  body {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: #b7c6f5;
+    background-image: url("{{ url_for('static', filename='images/quiz-background.png') }}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #f3f0fc;
+    font-family: Arial, sans-serif;
+  }
+
+  /* верхняя панель */
+  nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0;
+    padding: 12px 24px;
+    border-radius: 0;
+    background: #57a8c07a;
+  }
+
+  /* размеры верхних кнопок */
+  nav .home-button,
+  nav .register-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 24px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* кнопка главной страницы без заливки */
+  nav .home-button {
+    border-color: white;
+    background: transparent;
+  }
+
+  nav .home-button:hover {
+    border-color: #60bf54;
+  }
+
+  /* зеленая кнопка регистрации */
+  nav .register-button {
+    background: #60bf54;
+  }
+
+  nav .register-button:hover {
+    background: #50aa45;
+  }
+
+  /* расположение формы на странице */
+  main {
+    margin: 0;
+    padding: 80px 20px 60px;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+  }
+
+  /* черное окно входа */
+  .login-window {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 55px 45px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: #111111;
+  }
+
+  /* заголовок окна */
+  .login-title {
+    margin: 0 0 35px;
+    color: #f3f0fc;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* блоки ввода */
+  .login-field {
+    margin: 0;
+  }
+
+  /* расстояние между блоками */
+  .login-field + .login-field {
+    margin-top: 30px;
+  }
+
+  /* надписи над полями */
+  .login-window label {
+    display: block;
+    margin: 0 0 16px;
+    color: #f3f0fc;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  /* одинаковые размеры полей и кнопки */
+  .login-window input:not([type=hidden]),
+  .login-window button {
+    display: block;
+    width: 100%;
+    max-width: 330px;
+    height: 46px;
+    min-height: 46px;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+  }
+
+  /* темные поля ввода */
+  .login-window input:not([type=hidden]) {
+    border: 1px solid #454254;
+    background: #262938;
+    color: #f3f0fc;
+    text-align: center;
+    caret-color: #f3f0fc;
+  }
+
+  /* активное поле без фиолетовой обводки */
+  .login-window input:not([type=hidden]):focus {
+    border-color: #454254;
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* зеленая кнопка входа */
+  .login-window button {
+    margin: 50px auto 0;
+    border: none;
+    background: #60bf54;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .login-window button:hover {
+    background: #50aa45;
+  }
+
+  /* ссылка регистрации под формой */
+  .auth-links {
+    margin: 28px 0 0;
+    color: #f3f0fc;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .auth-links a {
+    color: #60bf54;
+  }
+
+  .auth-links a:hover {
+    color: #83d779;
+  }
+
+  /* выделение кнопок с клавиатуры */
+  nav a:focus-visible,
+  .login-window button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+  }
+
+  /* уведомления приложения */
+  .notice {
+    max-width: 500px;
+    margin: 20px auto 0;
+    box-sizing: border-box;
+    color: #30253f;
+    text-align: center;
+  }
+
+  /* оформление на небольших экранах */
+  @media (max-width: 480px) {
+    nav {
+      gap: 10px;
+      padding: 12px;
+    }
+
+    nav .home-button,
+    nav
+
+
+.register-button {
+      padding: 0 16px;
+      font-size: 14px;
+    }
+
+    main {
+      padding: 45px 16px;
+    }
+
+    .login-window {
+      padding: 40px 24px;
+    }
+
+    .login-window label {
+      font-size: 20px;
+    }
+  }
+</style>
+
+<!-- окно входа создателя -->
+<section class="login-window">
+  <h1 class="login-title">Вход</h1>
+
+  <!-- форма входа -->
+  <form method="post" action="{{ url_for('auth.login') }}">
+    <!-- токен защиты формы -->
     <input
-      type="email"
-      name="email"
-      id="email"
-      maxlength="100"
-      autocomplete="username"
-      value="{{ request.form.get('email', '') }}"
-      required
+      type="hidden"
+      name="csrf_token"
+      value="{{ csrf_token() }}"
     >
+
+    <!-- электронная почта -->
+    <div class="login-field">
+      <label for="email">Электронная почта</label>
+
+      <input
+        type="email"
+        name="email"
+        id="email"
+        maxlength="100"
+        autocomplete="username"
+        value="{{ request.form.get('email', '') }}"
+        required
+      >
+    </div>
+
+    <!-- пароль создателя -->
+    <div class="login-field">
+      <label for="password">Пароль</label>
+
+      <input
+        type="password"
+        name="password"
+        id="password"
+        autocomplete="current-password"
+        required
+      >
+    </div>
+
+    <!-- кнопка отправки формы -->
+    <button type="submit">Войти</button>
+  </form>
+
+  <!-- переход к регистрации -->
+  <p class="auth-links">
+    Нет аккаунта?
+    <a href="{{ url_for('auth.register') }}">Регистрация</a>
   </p>
-
-  <p>
-    <label for="password">Пароль</label>
-    <input
-      type="password"
-      name="password"
-      id="password"
-      autocomplete="current-password"
-      required
-    >
-  </p>
-
-  <button type="submit">Войти</button>
-</form>
-
-<p class="auth-links">
-  Нет аккаунта?
-  <a href="{{ url_for('auth.register') }}">Регистрация</a>
-</p>
+</section>
 {% endblock %}

@@ -6,75 +6,137 @@
   <title>{% block title %}{% endblock %} — майКвиз</title>
 
   <style>
-    .auth-window {
-      width: 340px;
-      max-width: 100%;
-      box-sizing: border-box;
-      margin: 60px auto;
-      padding: 24px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
+    /* основное оформление */
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #b7c6f5;
+      background-image: url("{{ url_for('static', filename='images/quiz-background.png') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #242238;
+      font-family: Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
     }
 
+    /* верхняя панель */
+    nav {
+      text-align: center;
+    }
+
+    nav a,
+    nav span {
+      display: inline-block;
+      margin: 5px 10px;
+    }
+
+    a {
+      color: #5939af;
+    }
+
+    /* форма выхода */
+    .logout-form {
+      display: inline;
+    }
+
+    /* окно входа или регистрации */
+    .auth-window {
+      width: 380px;
+      max-width: 100%;
+      margin: 50px auto;
+      padding: 28px;
+      box-sizing: border-box;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      background: white;
+    }
+
+    /* заголовок формы */
     .auth-window h2 {
       margin-top: 0;
       text-align: center;
     }
 
+    /* подписи полей */
     .auth-window label {
       display: block;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
-    .auth-window input {
+    /* поля ввода */
+    .auth-window input:not([type=hidden]) {
       width: 100%;
+      padding: 9px;
       box-sizing: border-box;
-      padding: 6px;
+      border: 1px solid #aaa;
+      border-radius: 6px;
       font: inherit;
     }
 
+    /* кнопка отправки */
     .auth-window button {
       display: block;
-      margin: 20px auto 0;
-      padding: 6px 18px;
+      margin: 24px auto 0;
+      padding: 9px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #896bb0;
+      color: white;
       font: inherit;
       cursor: pointer;
     }
 
+    /* ссылки под формой */
     .auth-links {
-      text-align: center;
       margin-top: 20px;
+      text-align: center;
+    }
+
+    /* уведомления */
+    .notice {
+      padding: 10px;
+      border-radius: 6px;
+      background: #fff2cc;
     }
   </style>
 </head>
 
 <body>
+  <!-- верхняя панель -->
   <nav>
-  {% if request.endpoint != 'participant.join' %}
-    <a href="{{ url_for('participant.join') }}">Войти в игру</a>
-  {% endif %}
+    <a href="{{ url_for('home') }}">Главная</a>
 
-  {% if g.user %}
-    <a href="{{ url_for('quiz.index') }}">Мои викторины</a>
-    <span>{{ g.user['FIRST_NAME'] }}</span>
-    <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Выход</button>
-    </form>
-  {% else %}
-    <a href="{{ url_for('auth.login') }}">Вход создателя</a>
+    {% if g.user %}
+      <a href="{{ url_for('quiz.index') }}">Мои викторины</a>
+      <span>{{ g.user['FIRST_NAME'] }}</span>
 
-    {% if request.endpoint != 'participant.join' %}
+      <form
+        class="logout-form"
+        method="post"
+        action="{{ url_for('auth.logout') }}"
+      >
+        <input
+          type="hidden"
+          name="csrf_token"
+          value="{{ csrf_token() }}"
+        >
+        <button type="submit">Выход</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Вход создателя</a>
       <a href="{{ url_for('auth.register') }}">Регистрация</a>
     {% endif %}
-  {% endif %}
-</nav>
+  </nav>
 
+  <!-- окно формы -->
   <main class="auth-window">
     {% block header %}{% endblock %}
 
     {% for message in get_flashed_messages() %}
-      <p>{{ message }}</p>
+      <p class="notice">{{ message }}</p>
     {% endfor %}
 
     {% block content %}{% endblock %}

@@ -1,7 +1,7 @@
 """Смена этапов игры. Время старта хранится отдельно от неизменённой схемы БД."""
 import json
 import math
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from flask import current_app
@@ -69,6 +69,9 @@ def refresh_game(quiz):
     status = quiz['STATUS'].strip()
     quiz['STATUS'] = status
     now = datetime.now()
+    quiz['SERVER_NOW'] = now
+    quiz['REMAINING_MS'] = None
+    quiz['CURRENT_QUESTION_ID'] = None
     if (status == 'waiting' and quiz['START_MODE'].strip() == 'scheduled'
             and quiz['START_DATE'] is not None and now >= quiz['START_DATE']):
         try:
@@ -93,4 +96,20 @@ def refresh_game(quiz):
     quiz['STATUS'] = status
     quiz['SECONDS_LEFT'] = left
     quiz['CURRENT_QUESTION_ID'] = ids[index] if index is not None else None
+    quiz['STARTED_AT'] = started_at
+    quiz['QUESTION_IDS'] = ids
+    quiz['QUESTION_NUMBER'] = index + 1 if index is not None else None
+    quiz['QUESTION_COUNT'] = len(ids)
+    if status == 'countdown':
+        end = started_at + timedelta(seconds=quiz['COUNTDOWN_SECONDS'])
+    elif index is not None:
+        offset = quiz['COUNTDOWN_SECONDS'] + index * (quiz['TIMER'] + quiz['REVEAL_TIME_SECONDS'])
+        quiz['QUESTION_STARTED_AT'] = started_at + timedelta(seconds=offset)
+        quiz['QUESTION_END_AT'] = quiz['QUESTION_STARTED_AT'] + timedelta(seconds=quiz['TIMER'])
+        end = quiz['QUESTION_END_AT']
+        if status == 'reveal':
+            end += timedelta(seconds=quiz['REVEAL_TIME_SECONDS'])
+    else:
+        end = now
+    quiz['REMAINING_MS'] = max(0, round((end - now).total_seconds() * 1000))
     cursor.execute('UPDATE QUIZZES SET STATUS=? WHERE ID=?', (status, quiz['ID']))

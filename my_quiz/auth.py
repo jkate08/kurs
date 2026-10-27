@@ -112,7 +112,6 @@ def login():
         if error is None:
             session.clear()
             session['user_id'] = user[0]
-            flash('Вы успешно вошли!')
             return redirect(url_for('quiz.index'))
 
         flash(error)

@@ -3,29 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
   <title>{% block title %}майКвиз{% endblock %}</title>
 
   <style>
+    /* основное оформление */
     body {
-      font: 17px Arial, sans-serif;
       max-width: 850px;
       margin: 30px auto;
       padding: 0 18px;
-      line-height: 1.5;
-      background: #f7f6fb;
+      background-color: #b7c6f5;
+      background-image: url("{{ url_for('static', filename='images/quiz-background.png') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: #242238;
+      font: 17px Arial, sans-serif;
+      line-height: 1.5;
     }
 
+    /* верхняя панель и содержимое */
     nav,
     main {
-      background: white;
+      margin-bottom: 20px;
       padding: 20px;
       border-radius: 14px;
-      margin-bottom: 20px;
+      background: white;
     }
 
+    /* ссылки верхней панели */
     nav a {
+      display: inline-block;
       margin-right: 18px;
     }
 
@@ -33,123 +41,109 @@
       color: #5939af;
     }
 
+    /* форма выхода */
+    .logout-form {
+      display: inline;
+    }
+
+    /* подписи полей */
     label {
       display: block;
       margin: 14px 0;
     }
 
+    /* поля ввода */
     input:not([type=checkbox]):not([type=hidden]),
     textarea,
     select {
       display: block;
-      padding: 9px;
       width: 95%;
       max-width: 600px;
+      padding: 9px;
       font: inherit;
     }
 
+    /* кнопки */
     button {
-      padding: 10px 18px;
       margin: 8px 0;
-      cursor: pointer;
+      padding: 10px 18px;
       font: inherit;
+      cursor: pointer;
     }
 
+    /* группы настроек */
     fieldset {
       margin: 16px 0;
       border: 1px solid #ddd;
       border-radius: 10px;
     }
 
+    /* уведомления */
     .notice {
-      background: #fff2cc;
       padding: 12px;
       border-radius: 8px;
+      background: #fff2cc;
     }
 
+    /* изображения */
     img {
       max-width: 100%;
     }
 
+    /* код викторины */
     .pin {
       font-size: 36px;
       letter-spacing: 5px;
     }
 
-    {% if request.endpoint == 'participant.join' %}
-      nav,
-      main {
-        text-align: center;
-      }
-
-      main form {
-        width: 100%;
-        max-width: 400px;
-        margin: 0 auto;
-      }
-
-      main input:not([type=hidden]) {
-        width: 100%;
-        max-width: none;
-        box-sizing: border-box;
-        margin: 8px auto 0;
-      }
-
-      main button {
-        display: block;
-        margin: 20px auto 0;
-      }
-
-      main .error {
-        display: block;
-        margin-top: 8px;
-      }
-    {% endif %}
-
-{% if request.endpoint == 'quiz.index' %}
-  nav,
-  main {
-    text-align: center;
-  }
-{% endif %}
+    /* выравнивание списка викторин */
+    .quiz-index nav,
+    .quiz-index main {
+      text-align: center;
+    }
   </style>
 </head>
 
-<body>
+<body class="{{ 'quiz-index' if request.endpoint == 'quiz.index' else '' }}">
+  <!-- верхняя панель -->
   <nav>
-    {% if request.endpoint != 'participant.join' %}
-      <a href="{{ url_for('participant.join') }}">
-        Войти в игру
-      </a>
-    {% endif %}
+    {% block navigation %}
+      <a href="{{ url_for('home') }}">Войти в игру</a>
 
-    {% if g.user %}
+      {% if g.user %}
+        {% if request.endpoint != 'quiz.index' %}
+          <a href="{{ url_for('quiz.index') }}">
+            Мои викторины
+          </a>
+        {% endif %}
 
-    {% if request.endpoint != 'quiz.index' %}
-  <a href="{{ url_for('quiz.index') }}">
-    Мои викторины
-  </a>
-{% endif %}
+        <span>{{ g.user['FIRST_NAME'] }}</span>
 
-      <span>{{ g.user['FIRST_NAME'] }}</span>
-
-      <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Выход</button>
-      </form>
-    {% else %}
-      <a href="{{ url_for('auth.login') }}">
-        Вход создателя
-      </a>
-
-      <a href="{{ url_for('auth.register') }}">Регистрация</a>
-    {% endif %}
+        <form
+          class="logout-form"
+          method="post"
+          action="{{ url_for('auth.logout') }}"
+        >
+          <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+          >
+          <button type="submit">Выход</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Вход создателя</a>
+        <a href="{{ url_for('auth.register') }}">Регистрация</a>
+      {% endif %}
+    {% endblock %}
   </nav>
 
+  <!-- уведомления приложения -->
   {% for message in get_flashed_messages() %}
     <p class="notice">{{ message }}</p>
   {% endfor %}
 
+  <!-- содержимое страницы -->
   <main>
     {% block content %}{% endblock %}
   </main>
