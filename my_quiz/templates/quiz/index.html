@@ -3,12 +3,11 @@
 {% block title %}Мои викторины{% endblock %}
 
 {% block navigation %}
-  <!-- вход в игру по центру -->
+  <!-- верхняя панель -->
   <a class="play-link" href="{{ url_for('home') }}">
     Войти в игру
   </a>
 
-  <!-- имя и выход справа -->
   <div class="creator-menu">
     <span class="creator-name">
       {{ g.user['FIRST_NAME'] }}
@@ -19,12 +18,7 @@
       method="post"
       action="{{ url_for('auth.logout') }}"
     >
-      <input
-        type="hidden"
-        name="csrf_token"
-        value="{{ csrf_token() }}"
-      >
-
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit">Выход</button>
     </form>
   </div>
@@ -32,7 +26,7 @@
 
 {% block content %}
 <style>
-  /* фон страницы */
+  /* оформление страницы */
   body {
     max-width: none;
     min-height: 100vh;
@@ -48,7 +42,6 @@
     font-family: Arial, sans-serif;
   }
 
-  /* верхняя панель */
   nav {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -60,7 +53,6 @@
     background: #57a8c07a;
   }
 
-  /* прозрачные кнопки верхней панели */
   nav .play-link,
   .exit-form button {
     display: inline-flex;
@@ -81,12 +73,10 @@
     cursor: pointer;
   }
 
-  /* вход в игру по центру */
   nav .play-link {
     grid-column: 2;
   }
 
-  /* имя и выход справа */
   .creator-menu {
     grid-column: 3;
     justify-self: end;
@@ -107,7 +97,6 @@
     flex-shrink: 0;
   }
 
-  /* верхние кнопки при наведении */
   nav .play-link:hover,
   .exit-form button:hover {
     border-color: #60bf54;
@@ -115,14 +104,12 @@
     text-decoration: none;
   }
 
-  /* выделение верхних кнопок с клавиатуры */
   nav .play-link:focus-visible,
   .exit-form button:focus-visible {
     outline: 2px solid white;
     outline-offset: 3px;
   }
 
-  /* уведомление по центру */
   .notice {
     width: fit-content;
     max-width: calc(100% - 32px);
@@ -136,7 +123,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* белая область списка */
   main {
     max-width: 850px;
     margin: 30px auto;
@@ -148,22 +134,99 @@
     text-align: center;
   }
 
-  /* расстояние между викторинами */
-  .quiz-item {
-    margin: 28px 0;
+  .quiz-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+    text-align: left;
   }
 
-  .quiz-item h2 {
+  main .quiz-card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #e5dff2;
+    border-radius: 12px;
+    background: #f8f6fc;
+    color: #30253f;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(66, 45, 100, 0.04);
+    transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+
+  main .quiz-card:hover {
+    border-color: #a78bc9;
+    background: #f0eaf8;
+    box-shadow: 0 5px 16px rgba(66, 45, 100, 0.1);
+    text-decoration: none;
+  }
+
+  main .quiz-card:focus-visible {
+    outline: 3px solid #896bb0;
+    outline-offset: 3px;
+  }
+
+  .quiz-card h2 {
+    margin: 0;
+    color: #69459a;
+    font-size: 22px;
+    line-height: 1.35;
     overflow-wrap: anywhere;
   }
 
-  /* область создания викторины */
+  .quiz-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: auto;
+    font-size: 14px;
+  }
+
+  .quiz-pin {
+    color: #71697d;
+    overflow-wrap: anywhere;
+  }
+
+  .quiz-status {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #eae6f0;
+    color: #62576f;
+    line-height: 1.4;
+  }
+
+  .quiz-status[data-status="waiting"] {
+    background: #fff0cf;
+    color: #795715;
+  }
+
+  .quiz-status[data-status="countdown"],
+  .quiz-status[data-status="question"],
+  .quiz-status[data-status="reveal"] {
+    background: #e3f2ff;
+    color: #235d88;
+  }
+
+  .quiz-status[data-status="finished"] {
+    background: #e4f3e3;
+    color: #356832;
+  }
+
+  .empty-list {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #71697d;
+  }
+
   .create-area {
     margin-top: 35px;
     text-align: center;
   }
 
-  /* зеленая кнопка создания */
   .create-area button {
     display: inline-flex;
     align-items: center;
@@ -192,7 +255,6 @@
     outline-offset: 3px;
   }
 
-  /* оформление на небольших экранах */
   @media (max-width: 600px) {
     nav {
       grid-template-columns: 1fr;
@@ -200,10 +262,7 @@
       padding: 12px 16px;
     }
 
-    nav .play-link
-
-
-{
+    nav .play-link {
       grid-column: 1;
       justify-self: center;
     }
@@ -219,6 +278,10 @@
       font-size: 14px;
     }
 
+    .quiz-list {
+      grid-template-columns: 1fr;
+    }
+
     main {
       margin: 24px 16px;
       padding: 24px 16px;
@@ -226,27 +289,28 @@
   }
 </style>
 
+<!-- список викторин -->
 <h1>Мои викторины</h1>
 
-<!-- список викторин -->
-{% for quiz in quizzes %}
-  <article class="quiz-item">
-    <h2>
-      <a href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}">
-        {{ quiz['TITLE'] }}
-      </a>
-    </h2>
+<div class="quiz-list">
+  {% for quiz in quizzes %}
+    <a
+      class="quiz-card"
+      href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}"
+    >
+      <h2>{{ quiz['TITLE'] }}</h2>
+      <div class="quiz-info">
+        <span class="quiz-status" data-status="{{ quiz['STATUS'] | trim }}">
+          {{ quiz['STATUS'] | status_ru }}
+        </span>
+        <span class="quiz-pin">PIN: {{ quiz['PIN_CODE'] }}</span>
+      </div>
+    </a>
+  {% else %}
+    <p class="empty-list">Пока нет викторин.</p>
+  {% endfor %}
+</div>
 
-    <p>
-      PIN: {{ quiz['PIN_CODE'] }}
-      · Состояние: {{ quiz['STATUS'] | status_ru }}
-    </p>
-  </article>
-{% else %}
-  <p>Пока нет викторин.</p>
-{% endfor %}
-
-<!-- переход к созданию викторины -->
 <div class="create-area">
   <form method="get" action="{{ url_for('quiz.create') }}">
     <button type="submit">Создать викторину</button>

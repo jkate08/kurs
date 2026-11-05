@@ -16,28 +16,40 @@ let deadline = null;
 let lastUpdate = null;
 let stopped = false;
 
+// показ времени
+
 function drawTimer() {
+    timer.hidden = true;
+
     if (deadline === null) {
-        timer.hidden = true;
         return;
     }
 
-    if (lastUpdate !== null && performance.now() - lastUpdate > 10000) {
-        timer.hidden = true;
-        error.textContent = 'Нет свежих данных. Восстанавливаем соединение…';
+    if (
+        lastUpdate !== null &&
+        performance.now() - lastUpdate > 10000
+    ) {
+        error.textContent =
+            'Нет свежих данных. Восстанавливаем соединение…';
         return;
     }
 
     timer.hidden = false;
+
     value.textContent = Math.max(
         0,
         Math.ceil((deadline - performance.now()) / 1000)
     );
 }
 
+// доступные кнопки
+
 function showControls(status) {
     document.querySelectorAll('[data-states]').forEach(element => {
-        const visible = element.dataset.states.split(' ').includes(status);
+        const visible = element.dataset.states
+            .split(' ')
+            .includes(status);
+
         element.hidden = !visible;
 
         element.querySelectorAll('button, input').forEach(input => {
@@ -46,8 +58,12 @@ function showControls(status) {
     });
 }
 
+// обновление состояния
+
 async function updateState() {
-    if (stopped) return;
+    if (stopped) {
+        return;
+    }
 
     const started = performance.now();
 
@@ -64,8 +80,11 @@ async function updateState() {
         ) {
             stopped = true;
             deadline = null;
+
             error.textContent =
-                'Подключение недоступно. Откройте главную страницу и войдите заново.';
+                'Подключение недоступно. ' +
+                'Откройте главную страницу и войдите заново.';
+
             drawTimer();
             return;
         }
@@ -75,29 +94,52 @@ async function updateState() {
         }
 
         const data = await response.json();
-        lastUpdate = performance.now();
 
-        if (data.remaining_ms === null) {
-            deadline = null;
-        } else {
+        lastUpdate = performance.now();
+        deadline = null;
+
+        if (data.remaining_ms !== null) {
             const delay = (lastUpdate - started) / 2;
-            deadline = lastUpdate + Math.max(0, data.remaining_ms - delay);
+
+            deadline = lastUpdate + Math.max(
+                0,
+                data.remaining_ms - delay
+            );
         }
 
-        document.getElementById('game-status').textContent = data.label;
+        document.getElementById('game-status').textContent =
+            data.label;
 
         const message = document.getElementById('game-message');
+
         if (message) {
             message.textContent = messages[data.status] || '';
         }
 
+        const screen = document.getElementById('creator-question-area');
+        if (screen && typeof data.html === 'string' && screen.innerHTML !== data.html) {
+            screen.innerHTML = data.html;
+        }
+
+        const timerLabel = document.getElementById('timer-label');
+        if (timerLabel) {
+            timerLabel.textContent = data.status === 'question'
+                ? 'На ответ осталось:'
+                : data.status === 'countdown'
+                    ? 'До начала игры:'
+                    : 'До следующего этапа:';
+        }
+
         settings.dataset.status = data.status;
         showControls(data.status);
+
         error.textContent = '';
         drawTimer();
+
     } catch (exception) {
         error.textContent =
             'Не удалось обновить таймер. Повторяем подключение…';
+
     } finally {
         if (!stopped) {
             setTimeout(updateState, 2000);

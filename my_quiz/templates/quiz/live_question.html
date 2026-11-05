@@ -1,0 +1,53 @@
+{% if question %}
+<section class="creator-question">
+  <p class="creator-question-progress">Вопрос {{ quiz['QUESTION_NUMBER'] }} из {{ quiz['QUESTION_COUNT'] }}</p>
+  <h2>{{ question['QUESTION_TEXT'] }}</h2>
+  <p class="creator-phase">{{ 'Приём ответов' if quiz['STATUS'] == 'question' else 'Результат вопроса' }}</p>
+  {% if question['QUESTION_TYPE'] == 'Открытый' %}
+    <div class="creator-answer">Игроки вводят текстовый ответ.</div>
+    {% if quiz['STATUS'] == 'reveal' %}
+      <p class="creator-phase">Ответы можно оценить в статистике после завершения викторины.</p>
+    {% endif %}
+  {% else %}
+    {% for answer in answers %}
+      <div class="creator-answer {% if quiz['STATUS'] == 'reveal' and question['QUESTION_TYPE'] != 'Голосование' and answer['IS_CORRECT'] %}correct-answer{% endif %}">
+        {{ answer['ANSWER_TEXT'] }}
+        {% if quiz['STATUS'] == 'reveal' %}
+          {% if question['QUESTION_TYPE'] == 'Голосование' %}
+            <p>Голосов: {{ votes.get(answer['ID'], 0) }}</p>
+          {% elif answer['IS_CORRECT'] %}
+            <p><strong>Правильный вариант</strong></p>
+          {% endif %}
+          {% if answer['EXPLANATION'] %}<p>{{ answer['EXPLANATION'] }}</p>{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% if quiz['STATUS'] == 'reveal' and question['EXPLANATION'] %}
+    <div class="creator-explanation"><strong>Пояснение</strong><p>{{ question['EXPLANATION'] }}</p></div>
+  {% endif %}
+</section>
+{% elif quiz['STATUS'] == 'countdown' %}
+  <p class="creator-phase">Приготовьтесь! Викторина скоро начнётся.</p>
+{% elif quiz['STATUS'] == 'finished' %}
+  <section class="creator-results">
+    <h2>Результат викторины</h2>
+    {% if rating_pending %}<p class="pending-note">Рейтинг предварительный до проверки всех открытых ответов.</p>{% endif %}
+    <div class="rating-scroll">
+      <table class="rating-table">
+        <thead><tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Время, с</th></tr></thead>
+        <tbody>
+          {% for item in players %}
+          <tr>
+            <td>{{ item['PLACE'] }}</td><td>{{ item['PLAYER_NAME'] }}</td>
+            <td>{{ item['TOTAL_SCORE'] or 0 }}{% if item['PENDING'] %} *{% endif %}</td>
+            <td>{{ item['SECONDS'] if item['SECONDS'] is not none else 'Неизвестно' }}</td>
+          </tr>
+          {% else %}<tr><td colspan="4">Пока нет участников.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% elif quiz['STATUS'] in ('question', 'reveal') %}
+  <p class="creator-phase">Не удалось загрузить текущий вопрос. Обновите страницу.</p>
+{% endif %}

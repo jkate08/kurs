@@ -1,0 +1,62 @@
+{% extends 'quiz_base.html' %}
+{% block title %}Статистика викторины{% endblock %}
+{% block navigation %}
+<a class="quizzes-link" href="{{ url_for('quiz.index') }}">Мои викторины</a>
+<a class="play-link" href="{{ url_for('home') }}">Войти в игру</a>
+<div class="creator-menu">
+  <span>{{ g.user['FIRST_NAME'] }}</span>
+  <form class="exit-form" method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Выход</button>
+  </form>
+</div>
+{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='statistics.css') }}">
+<h1>Статистика викторины</h1>
+<p class="subtitle">{{ quiz['TITLE'] }} · PIN: {{ quiz['PIN_CODE'] }} · {{ quiz['STATUS'] | status_ru }}</p>
+<div class="page-actions">
+  <a class="action-button" href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}">К викторине</a>
+  <a class="action-button" href="{{ url_for('statistics.index', quiz_id=quiz['ID']) }}">Обновить</a>
+</div>
+{% if pending %}<p class="pending-note">Результаты предварительные: есть непроверенные открытые ответы.</p>{% endif %}
+{% if quiz['STATUS'] != 'finished' %}<p class="subtitle">Ручная оценка станет доступна после завершения игры.</p>{% endif %}
+<h2>Участники и рейтинг</h2>
+<div class="rating-scroll">
+<table class="rating-table">
+  <thead><tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Время, с</th><th>Ожидают проверки</th></tr></thead>
+  <tbody>
+  {% for player in players %}
+    <tr><td>{{ player['PLACE'] }}</td><td>{{ player['PLAYER_NAME'] }}</td>
+      <td>{{ player['TOTAL_SCORE'] or 0 }}</td>
+      <td>{{ player['SECONDS'] if player['SECONDS'] is not none else 'Неизвестно' }}</td>
+      <td>{{ player['PENDING'] }}</td></tr>
+  {% else %}<tr><td colspan="5">Пока нет участников.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+<h2>Ответы участников</h2>
+{% for item in details %}
+<article class="answer-card">
+  <div class="answer-heading"><strong>{{ item['PLAYER_NAME'] }}</strong><span>{{ item['QUESTION_TYPE'] | trim }}</span></div>
+  <h3>{{ item['QUESTION_NUMBER'] }}. {{ item['QUESTION_TEXT'] }}</h3>
+  {% if item['QUESTION_TYPE'] | trim == 'Открытый' %}
+    <p class="answer-text">{{ item['ANSWER_TEXT'] }}</p>
+  {% else %}
+    <ul>{% for option in item['OPTIONS'] %}<li>{{ option }}</li>{% endfor %}</ul>
+  {% endif %}
+  <p class="subtitle">Время: {{ item['SECONDS'] if item['SECONDS'] is not none else 'Неизвестно' }} с ·
+    {% if item['PENDING'] %}Ожидает проверки{% else %}Очки: {{ item['SCORE'] }}{% endif %}
+  </p>
+  {% if item['QUESTION_TYPE'] | trim == 'Открытый' and quiz['STATUS'] == 'finished' %}
+    <form class="grade-form" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="answer_id" value="{{ item['ID'] }}">
+      <label for="points-{{ item['ID'] }}">Очки от 0 до {{ item['POINTS'] }}</label>
+      <input id="points-{{ item['ID'] }}" name="points" type="number" min="0" max="{{ item['POINTS'] }}" step="1" value="{{ '' if item['PENDING'] else item['SCORE'] }}" required>
+      <button class="action-button button-green" type="submit">Сохранить оценку</button>
+    </form>
+  {% endif %}
+</article>
+{% else %}<p class="subtitle">Пока нет отправленных ответов.</p>{% endfor %}
+{% endblock %}

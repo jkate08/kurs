@@ -24,6 +24,8 @@ let stopped = false;
 let nextUpdate = null;
 let revision = 0;
 
+// таймер и доступность ответа
+
 function drawTimer() {
     const stale =
         lastUpdate === null ||
@@ -55,6 +57,8 @@ function drawTimer() {
     }
 }
 
+// обновление игрового экрана
+
 async function updateState() {
     if (busy || posting || stopped) return;
 
@@ -80,8 +84,10 @@ async function updateState() {
             stopped = true;
             deadline = null;
             lastUpdate = null;
+
             error.textContent =
                 'Подключение недоступно. Войдите в игру заново.';
+
             return;
         }
 
@@ -108,8 +114,7 @@ async function updateState() {
 
         status = data.status;
 
-        document.getElementById('game-status').textContent =
-            data.label;
+        document.getElementById('game-status').textContent = data.label;
 
         document.getElementById('game-message').textContent =
             messages[status] || '';
@@ -135,16 +140,18 @@ async function updateState() {
         const nextKey =
             `${data.status}:${data.question_id}:${data.answered}`;
 
-        if (key !== nextKey || status === 'reveal') {
+        if (key !== nextKey || status === 'reveal' || status === 'finished') {
             area.innerHTML = data.html;
             answerError.textContent = '';
             key = nextKey;
         }
 
         error.textContent = '';
+
     } catch (exception) {
         error.textContent =
             'Не удалось обновить игру. Восстанавливаем соединение…';
+
     } finally {
         busy = false;
         drawTimer();
@@ -154,6 +161,8 @@ async function updateState() {
         }
     }
 }
+
+// отправка ответа
 
 area.addEventListener('submit', async event => {
     const form = event.target;
@@ -176,8 +185,10 @@ area.addEventListener('submit', async event => {
 
     posting = true;
     revision += 1;
+
     clearTimeout(nextUpdate);
     drawTimer();
+
     answerError.textContent = '';
 
     try {
@@ -208,12 +219,15 @@ area.addEventListener('submit', async event => {
 
         form.dataset.saved = 'yes';
         form.querySelector('button').textContent = 'Ответ сохранён';
+
     } catch (exception) {
         answerError.textContent =
             exception.message || 'Не удалось отправить ответ.';
+
     } finally {
         posting = false;
         revision += 1;
+
         await updateState();
         drawTimer();
     }

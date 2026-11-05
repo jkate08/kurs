@@ -6,7 +6,7 @@
   <title>{% block title %}майКвиз{% endblock %}</title>
 
   <style>
-    /* основное оформление */
+    /* оформление страницы */
     body {
       max-width: 850px;
       margin: 30px auto;
@@ -22,7 +22,6 @@
       line-height: 1.5;
     }
 
-    /* верхняя панель и содержимое */
     nav,
     main {
       margin-bottom: 20px;
@@ -31,7 +30,6 @@
       background: white;
     }
 
-    /* ссылки верхней панели */
     nav a {
       display: inline-block;
       margin-right: 18px;
@@ -41,18 +39,15 @@
       color: #5939af;
     }
 
-    /* форма выхода */
     .logout-form {
       display: inline;
     }
 
-    /* подписи полей */
     label {
       display: block;
       margin: 14px 0;
     }
 
-    /* поля ввода */
     input:not([type=checkbox]):not([type=hidden]),
     textarea,
     select {
@@ -63,7 +58,6 @@
       font: inherit;
     }
 
-    /* кнопки */
     button {
       margin: 8px 0;
       padding: 10px 18px;
@@ -71,32 +65,27 @@
       cursor: pointer;
     }
 
-    /* группы настроек */
     fieldset {
       margin: 16px 0;
       border: 1px solid #ddd;
       border-radius: 10px;
     }
 
-    /* уведомления */
     .notice {
       padding: 12px;
       border-radius: 8px;
       background: #fff2cc;
     }
 
-    /* изображения */
     img {
       max-width: 100%;
     }
 
-    /* код викторины */
     .pin {
       font-size: 36px;
       letter-spacing: 5px;
     }
 
-    /* выравнивание списка викторин */
     .quiz-index nav,
     .quiz-index main {
       text-align: center;
@@ -104,7 +93,7 @@
   </style>
 </head>
 
-<body class="{{ 'quiz-index' if request.endpoint == 'quiz.index' else '' }}">
+<body data-page="{{ request.endpoint }}" class="{{ 'quiz-index' if request.endpoint == 'quiz.index' else '' }}">
   <!-- верхняя панель -->
   <nav>
     {% block navigation %}
@@ -138,7 +127,7 @@
     {% endblock %}
   </nav>
 
-  <!-- уведомления приложения -->
+  <!-- уведомления -->
   {% for message in get_flashed_messages() %}
     <p class="notice">{{ message }}</p>
   {% endfor %}
@@ -147,5 +136,6 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+  <link rel="stylesheet" href="{{ url_for('static', filename='shared-layout.css') }}">
 </body>
 </html>

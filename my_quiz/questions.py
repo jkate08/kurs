@@ -1,8 +1,7 @@
 import fdb
-
 from flask import (
     Blueprint, abort, flash, g, redirect,
-    render_template, request, url_for
+    render_template, request, url_for,
 )
 
 from my_quiz.auth import login_required
@@ -18,11 +17,11 @@ TYPES = (
     'Голосование',
 )
 
+# собирает данные вопроса и вариантов из отправленной формы
 def read_form():
     texts = request.form.getlist('answer_text')
     explanations = request.form.getlist('answer_explanation')
-    correct = set(request.form.getlist('correct'))
-
+    correct = request.form.getlist('correct')
     answers = []
 
     for i, text in enumerate(texts):
@@ -38,20 +37,19 @@ def read_form():
         })
 
     return {
-        'QUESTION_TEXT': request.form.get(
-            'question_text', ''
-        ).strip(),
+        'QUESTION_TEXT': request.form.get('question_text', '').strip(),
         'QUESTION_TYPE': request.form.get('question_type', ''),
         'POINTS': request.form.get('points', ''),
         'QUESTION_ORDER': request.form.get('question_order', ''),
-        'EXPLANATION': request.form.get(
-            'explanation', ''
-        ).strip(),
+        'EXPLANATION': request.form.get('explanation', '').strip(),
         'answers': answers,
     }
 
+# проверяет текст, тип вопроса, очки, порядок и правильные варианты
 def validate(question):
-    if question['QUESTION_TYPE'] not in TYPES:
+    kind = question['QUESTION_TYPE']
+
+    if kind not in TYPES:
         raise ValueError('Выберите тип вопроса')
 
     if not 1 <= len(question['QUESTION_TEXT']) <= 500:
@@ -64,6 +62,7 @@ def validate(question):
             'Пояснение вопроса должно быть не длиннее 2000 символов.'
         )
 
+    # проверка числовых полей
     try:
         points = int(question['POINTS'])
         order = int(question['QUESTION_ORDER'])
@@ -85,8 +84,7 @@ def validate(question):
     question['POINTS'] = points
     question['QUESTION_ORDER'] = order
 
-    kind = question['QUESTION_TYPE']
-
+    # у открытого вопроса нет готовых вариантов
     if kind == 'Открытый':
         question['answers'] = []
         return
@@ -107,6 +105,7 @@ def validate(question):
                 'Пояснение варианта должно быть не длиннее 500 символов.'
             )
 
+    # проверка количества правильных вариантов
     correct_count = sum(
         answer['IS_CORRECT']
         for answer in question['answers']
@@ -128,14 +127,14 @@ def validate(question):
         for answer in question['answers']:
             answer['IS_CORRECT'] = False
 
+# загружает все вопросы викторины вместе с вариантами ответов
 def load_questions(cursor, quiz_id):
     cursor.execute(
         '''SELECT * FROM QUESTIONS
            WHERE QUIZ_ID=?
            ORDER BY QUESTION_ORDER, ID''',
-        (quiz_id,)
+        (quiz_id,),
     )
-
     questions = [
         dict(row.items())
         for row in cursor.fetchallmap()
@@ -145,10 +144,11 @@ def load_questions(cursor, quiz_id):
         cursor.execute(
             '''SELECT * FROM ANSWERS
                WHERE QUESTION_ID=?
-               ORDER BY ANSWER_ORDER, ID''',
-            (question['ID'],)
-        )
 
+
+ORDER BY ANSWER_ORDER, ID''',
+            (question['ID'],),
+        )
         question['answers'] = [
             dict(row.items())
             for row in cursor.fetchallmap()
@@ -156,16 +156,15 @@ def load_questions(cursor, quiz_id):
 
     return questions
 
-@bp.route('/<int:quiz_id>/questions', methods=('GET', 'POST'))
+# открывает редактор и обрабатывает добавление, сохранение и удаление
+@bp.route('/<int:quiz_id>/questions', methods=['GET', 'POST'])
 @login_required
 def editor(quiz_id):
     db = get_db()
     cursor = db.cursor()
 
-    sql = '''
-        SELECT * FROM QUIZZES
-        WHERE ID=? AND CREATOR_ID=?
-    '''
+    # проверка принадлежности викторины создателю
+    sql = 'SELECT * FROM QUIZZES WHERE ID=? AND CREATOR_ID=?'
 
     if request.method == 'POST':
         check_csrf()
@@ -179,14 +178,14 @@ def editor(quiz_id):
 
     quiz = dict(row.items())
 
+    # редактирование закрыто, если уже сохранены ответы игроков
     cursor.execute(
         '''SELECT COUNT(*) FROM PLAYER_ANSWERS
            WHERE QUESTION_ID IN (
                SELECT ID FROM QUESTIONS WHERE QUIZ_ID=?
            )''',
-        (quiz_id,)
+        (quiz_id,),
     )
-
     has_answers = cursor.fetchone()[0] > 0
 
     editable = (
@@ -200,22 +199,23 @@ def editor(quiz_id):
     if request.method == 'POST':
         if not editable:
             db.rollback()
+
             abort(
                 409,
                 'Редактирование закрыто. Завершите игру '
-                'и подготовьте повторную игру.'
+                'и подготовьте повторную игру.',
             )
 
         action = request.form.get('action')
 
         try:
+            # добавление вопроса с двумя начальными вариантами
             if action == 'add':
                 cursor.execute(
                     '''SELECT MAX(QUESTION_ORDER)
                        FROM QUESTIONS WHERE QUIZ_ID=?''',
-                    (quiz_id,)
+                    (quiz_id,),
                 )
-
                 order = (cursor.fetchone()[0] or 0) + 1
 
                 if order > 2147483647:
@@ -236,9 +236,8 @@ def editor(quiz_id):
                         'Новый вопрос',
                         100,
                         order,
-                    )
+                    ),
                 )
-
                 question_id = cursor.fetchone()[0]
 
                 for i in range(2):
@@ -252,7 +251,7 @@ def editor(quiz_id):
                             f'Вариант {i + 1}',
                             i == 0,
                             i + 1,
-                        )
+                        ),
                     )
 
             elif action in ('save', 'delete'):
@@ -266,24 +265,24 @@ def editor(quiz_id):
                 cursor.execute(
                     '''SELECT ID FROM QUESTIONS
                        WHERE ID=? AND QUIZ_ID=?''',
-                    (question_id, quiz_id)
+                    (question_id, quiz_id),
                 )
 
                 if cursor.fetchone() is None:
                     abort(404)
 
+                # сохранение текста и настроек вопроса
                 if action == 'save':
                     draft = read_form()
                     validate(draft)
 
                     cursor.execute(
                         '''UPDATE QUESTIONS SET
-                           QUESTION_TYPE=?,
-                           QUESTION_TEXT=?,
-                           POINTS=?,
-                           QUESTION_ORDER=?,
-                           EXPLANATION=?
-                           WHERE ID=? AND QUIZ_ID=?''',
+                           QUESTION_TYPE=?, QUESTION_TEXT=?,
+                           POINTS=?, QUESTION_ORDER=?, EXPLANATION=?
+
+
+WHERE ID=? AND QUIZ_ID=?''',
                         (
                             draft['QUESTION_TYPE'],
                             draft['QUESTION_TEXT'],
@@ -291,32 +290,30 @@ def editor(quiz_id):
                             draft['QUESTION_ORDER'],
                             draft['EXPLANATION'] or None,
                             question_id,
-
-
-quiz_id,
-                        )
+                            quiz_id,
+                        ),
                     )
 
                 cursor.execute(
                     'DELETE FROM ANSWERS WHERE QUESTION_ID=?',
-                    (question_id,)
+                    (question_id,),
                 )
 
                 if action == 'delete':
+                    # удаление вопроса после удаления его вариантов
                     cursor.execute(
                         '''DELETE FROM QUESTIONS
                            WHERE ID=? AND QUIZ_ID=?''',
-                        (question_id, quiz_id)
+                        (question_id, quiz_id),
                     )
+
                 else:
-                    for i, answer in enumerate(
-                        draft['answers'], 1
-                    ):
+                    # запись обновлённого списка вариантов
+                    for i, answer in enumerate(draft['answers'], 1):
                         cursor.execute(
                             '''INSERT INTO ANSWERS
-                               (QUESTION_ID, ANSWER_TEXT,
-                                IS_CORRECT, ANSWER_ORDER,
-                                EXPLANATION)
+                               (QUESTION_ID, ANSWER_TEXT, IS_CORRECT,
+                                ANSWER_ORDER, EXPLANATION)
                                VALUES (?, ?, ?, ?, ?)''',
                             (
                                 question_id,
@@ -324,7 +321,7 @@ quiz_id,
                                 answer['IS_CORRECT'],
                                 i,
                                 answer['EXPLANATION'] or None,
-                            )
+                            ),
                         )
 
             else:
@@ -337,12 +334,11 @@ quiz_id,
                 'save': 'Вопрос сохранён',
                 'delete': 'Вопрос удалён',
             }
-
             flash(messages[action])
 
             target = url_for(
                 'questions.editor',
-                quiz_id=quiz_id
+                quiz_id=quiz_id,
             )
 
             if action != 'delete':
@@ -360,6 +356,7 @@ quiz_id,
 
     questions = load_questions(cursor, quiz_id)
 
+    # возвращение введённых данных при ошибке сохранения
     if draft is not None:
         for i, question in enumerate(questions):
             if question['ID'] == question_id:

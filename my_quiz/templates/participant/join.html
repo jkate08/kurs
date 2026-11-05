@@ -3,6 +3,7 @@
 {% block title %}Подключение к викторине{% endblock %}
 
 {% block navigation %}
+  <!-- верхняя панель -->
   <a class="creator-login" href="{{ url_for('auth.login') }}">
     Вход создателя
   </a>
@@ -14,7 +15,7 @@
 
 {% block content %}
 <style>
-  /* фон главного экрана */
+  /* оформление страницы */
   body {
     max-width: none;
     min-height: 100vh;
@@ -27,11 +28,10 @@
     background-position: center;
     background-repeat: no-repeat;
     background-attachment: fixed;
-    color: #f3f0fc;
+    color: #242238;
     font-family: Arial, sans-serif;
   }
 
-  /* верхняя панель */
   nav {
     display: flex;
     justify-content: center;
@@ -44,7 +44,6 @@
     background: #57a8c07a;
   }
 
-  /* размеры верхних кнопок */
   nav .creator-login,
   nav .creator-register {
     display: inline-flex;
@@ -61,7 +60,6 @@
     text-decoration: none;
   }
 
-  /* вход создателя */
   nav .creator-login {
     background: transparent;
     border: 1px solid white;
@@ -72,7 +70,6 @@
     border-color: #60bf54;
   }
 
-  /* кнопка регистрации */
   nav .creator-register {
     background: #60bf54;
     border: 1px solid transparent;
@@ -82,7 +79,6 @@
     background: #50aa45;
   }
 
-  /* основная область страницы */
   main {
     margin: 0;
     padding: 50px 20px 60px;
@@ -91,7 +87,6 @@
     text-align: center;
   }
 
-  /* заголовок над черным окном */
   .main-title {
     max-width: 850px;
     margin: 0 auto 70px;
@@ -102,7 +97,6 @@
     text-align: center;
   }
 
-  /* черное окно с равными отступами сверху и снизу */
   main .join-form {
     width: 100%;
     max-width: 500px;
@@ -110,24 +104,21 @@
     padding: 55px 45px;
     box-sizing: border-box;
     border-radius: 12px;
-    background: #111111;
+    background: #ffffff;
   }
 
-  /* блоки ввода */
   .join-form .join-field {
     margin: 0;
   }
 
-  /* расстояние между блоками ввода */
   .join-form .join-field + .join-field {
     margin-top: 30px;
   }
 
-  /* надписи над полями */
   .join-form label {
     display: block;
     margin: 0 0 16px;
-    color: #f3f0fc;
+    color: #242238;
     font-family: Arial, sans-serif;
     font-size: 22px;
     font-weight: 400;
@@ -135,7 +126,6 @@
     text-align: center;
   }
 
-  /* одинаковые размеры полей и кнопки */
   main .join-form input:not([type=hidden]),
   main .join-form button {
     display: block;
@@ -151,28 +141,24 @@
     font-size: 16px;
   }
 
-  /* темные поля ввода */
   main .join-form input:not([type=hidden]) {
-    border: 1px solid #454254;
-    background: #262938;
-    color: #f3f0fc;
+    border: 1px solid #ded7e9;
+    background: #f2eff7;
+    color: #242238;
     text-align: center;
-    caret-color: #f3f0fc;
+    caret-color: #242238;
   }
 
-  /* активное поле без фиолетовой обводки */
   main .join-form input:not([type=hidden]):focus {
-    border-color: #454254;
+    border-color: #ded7e9;
     outline: none;
     box-shadow: none;
   }
 
-  /* расстояние между цифрами кода */
   #pin {
     letter-spacing: 4px;
   }
 
-  /* кнопка подключения */
   main .join-form button {
     margin: 50px auto 0;
     border: none;
@@ -186,27 +172,23 @@
     background: #50aa45;
   }
 
-  /* выделение кнопок с клавиатуры */
   nav a:focus-visible,
   main .join-form button:focus-visible {
     outline: 2px solid white;
     outline-offset: 4px;
   }
 
-  /* сообщения об ошибках */
   .join-form .error {
     display: block;
     margin: 12px 0 0;
-    color: #ff9cae;
+    color: #9c3041;
     font-size: 15px;
   }
 
-  /* общая ошибка подключения */
   .join-form .general-error {
     margin: 0 0 24px;
   }
 
-  /* уведомления приложения */
   .notice {
     max-width: 600px;
     margin: 20px auto 0;
@@ -214,10 +196,6 @@
     color: #30253f;
   }
 
-  /* оформление на небольших
-
-
-экранах */
   @media (max-width: 480px) {
     nav {
       gap: 10px;
@@ -236,7 +214,9 @@
 
     .main-title {
       margin-bottom: 50px;
-      font-size: 27px;
+
+
+font-size: 27px;
     }
 
     main .join-form {
@@ -249,32 +229,24 @@
   }
 </style>
 
-<!-- заголовок главной страницы -->
+<!-- форма подключения -->
 <h1 class="main-title">
   Создавайте и проводите викторины и квизы онлайн и офлайн
 </h1>
 
-<!-- форма подключения -->
 <form
   class="join-form"
   method="post"
   action="{{ url_for('participant.join') }}"
 >
-  <!-- токен защиты формы -->
-  <input
-    type="hidden"
-    name="csrf_token"
-    value="{{ csrf_token() }}"
-  >
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-  <!-- общая ошибка подключения -->
   {% if errors.get('general') %}
     <p class="error general-error" role="alert">
       {{ errors['general'] }}
     </p>
   {% endif %}
 
-  <!-- надпись и поле кода -->
   <div class="join-field">
     <label for="pin">
       Для подключения к викторине введите код
@@ -296,7 +268,6 @@
       {% endif %}
     >
 
-    <!-- ошибка ввода кода -->
     {% if errors.get('pin') %}
       <span id="pin-error" class="error" role="alert">
         {{ errors['pin'] }}
@@ -304,7 +275,6 @@
     {% endif %}
   </div>
 
-  <!-- надпись и поле никнейма -->
   <div class="join-field">
     <label for="player_name">Введите никнейм</label>
 
@@ -322,7 +292,6 @@
       {% endif %}
     >
 
-    <!-- ошибка ввода никнейма -->
     {% if errors.get('player_name') %}
       <span id="name-error" class="error" role="alert">
         {{ errors['player_name'] }}
@@ -330,7 +299,6 @@
     {% endif %}
   </div>
 
-  <!-- кнопка подключения -->
   <button type="submit">Подключиться</button>
 </form>
 {% endblock %}

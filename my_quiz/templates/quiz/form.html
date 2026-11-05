@@ -3,17 +3,15 @@
 {% block title %}Настройки викторины{% endblock %}
 
 {% block navigation %}
-  <!-- список викторин слева -->
+  <!-- верхняя панель -->
   <a class="quizzes-link" href="{{ url_for('quiz.index') }}">
     Мои викторины
   </a>
 
-  <!-- вход в игру по центру -->
   <a class="play-link" href="{{ url_for('home') }}">
     Войти в игру
   </a>
 
-  <!-- имя и выход справа -->
   <div class="creator-menu">
     <span class="creator-name">
       {{ g.user['FIRST_NAME'] }}
@@ -24,12 +22,7 @@
       method="post"
       action="{{ url_for('auth.logout') }}"
     >
-      <input
-        type="hidden"
-        name="csrf_token"
-        value="{{ csrf_token() }}"
-      >
-
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit">Выход</button>
     </form>
   </div>
@@ -37,7 +30,7 @@
 
 {% block content %}
 <style>
-  /* фон страницы */
+  /* оформление страницы */
   body {
     max-width: none;
     min-height: 100vh;
@@ -53,7 +46,6 @@
     font-family: Arial, sans-serif;
   }
 
-  /* верхняя панель */
   nav {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -65,7 +57,6 @@
     background: #57a8c07a;
   }
 
-  /* прозрачные кнопки панели */
   nav .quizzes-link,
   nav .play-link,
   .exit-form button {
@@ -94,7 +85,6 @@
     grid-column: 2;
   }
 
-  /* имя и выход */
   .creator-menu {
     grid-column: 3;
     justify-self: end;
@@ -123,14 +113,12 @@
     text-decoration: none;
   }
 
-  /* выделение кнопок панели с клавиатуры */
   nav a:focus-visible,
   .exit-form button:focus-visible {
     outline: 2px solid white;
     outline-offset: 3px;
   }
 
-  /* уведомления */
   .notice {
     width: fit-content;
     max-width: calc(100% - 32px);
@@ -144,7 +132,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* белая область настроек */
   main {
     max-width: 1000px;
     margin: 30px auto;
@@ -161,7 +148,6 @@
     text-align: center;
   }
 
-  /* рамки разделов */
   .settings-section {
     margin: 24px 0;
     padding: 24px;
@@ -170,7 +156,6 @@
     background: #faf9fd;
   }
 
-  /* заголовки внутри рамок */
   .section-title {
     margin: 0 0 24px;
     color: #242238;
@@ -179,13 +164,11 @@
     line-height: 1.4;
   }
 
-  /* подписи полей */
   .settings-form label {
     display: block;
     margin: 18px 0 8px;
   }
 
-  /* поля ввода */
   .settings-form input:not([type=checkbox]):not([type=hidden]),
   .settings-form textarea,
   .settings-form select {
@@ -204,11 +187,8 @@
 
   .settings-form textarea {
     resize: vertical;
+  }
 
-
-}
-
-  /* выбор обложки */
   .settings-form input[type=file]::file-selector-button {
     margin-right: 12px;
     padding: 9px 14px;
@@ -220,14 +200,14 @@
     cursor: pointer;
   }
 
-  /* поля длительности в одном ряду */
   .settings-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
-  }
 
-  /* пояснения */
+
+}
+
   .settings-help {
     margin: 12px 0 0;
     color: #625d70;
@@ -235,7 +215,6 @@
     line-height: 1.5;
   }
 
-  /* флажок рейтинга */
   .settings-form .checkbox-label {
     display: flex;
     align-items: center;
@@ -251,7 +230,6 @@
     accent-color: #60bf54;
   }
 
-  /* нижние кнопки */
   .form-actions {
     display: flex;
     justify-content: space-between;
@@ -277,7 +255,6 @@
     cursor: pointer;
   }
 
-  /* отмена слева */
   .cancel-button {
     border-color: #896bb0;
     background: transparent;
@@ -288,7 +265,6 @@
     background: #f2edf8;
   }
 
-  /* сохранение справа */
   .save-button {
     margin-left: auto;
     border-color: #60bf54;
@@ -307,7 +283,6 @@
     outline-offset: 3px;
   }
 
-  /* оформление на небольших экранах */
   @media (max-width: 700px) {
     nav {
       grid-template-columns: 1fr;
@@ -349,7 +324,7 @@
   }
 </style>
 
-<!-- восстановление введенных значений -->
+<!-- значения формы -->
 {% macro value(name, key, default='') -%}
   {{ request.form.get(name, (quiz[key] if quiz and quiz[key] is not none else default)) }}
 {%- endmacro %}
@@ -358,15 +333,9 @@
   {{ 'Изменить викторину' if quiz else 'Создать викторину' }}
 </h1>
 
-<!-- форма настроек -->
 <form class="settings-form" method="post" enctype="multipart/form-data">
-  <input
-    type="hidden"
-    name="csrf_token"
-    value="{{ csrf_token() }}"
-  >
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-  <!-- основная информация -->
   <section class="settings-section" aria-labelledby="info-title">
     <h2 class="section-title" id="info-title">
       Основная информация
@@ -374,7 +343,6 @@
 
     <label>
       Название
-
       <input
         type="text"
         name="title"
@@ -386,7 +354,6 @@
 
     <label>
       Описание
-
       <textarea
         name="description"
         maxlength="800"
@@ -396,14 +363,20 @@
 
     <label>
       Обложка PNG/JPEG, до 5 МБ
-
-      <input
-        type="file"
-        name="cover"
-        accept="image/png,image/jpeg"
-      >
+      <input type="file" name="cover" accept="image/png,image/jpeg">
     </label>
 
+    <div class="cover-preview" style="text-align: center; margin: 20px 0;">
+      {% if quiz and quiz['COVER_PATH'] %}
+        <img id="cover-preview" width="350"
+          src="{{ url_for('quiz.cover', filename=quiz['COVER_PATH'].split('/')[-1]) }}"
+          alt="Обложка викторины">
+      {% else %}
+        <img id="cover-preview" width="350"
+          src="{{ url_for('static', filename='images/quiz-placeholder.png') }}"
+          alt="Обложка не добавлена">
+      {% endif %}
+    </div>
     {% if quiz and quiz['COVER_PATH'] %}
       <p class="settings-help">
         Чтобы сохранить текущую обложку, не выбирайте новый файл.
@@ -411,20 +384,15 @@
     {% endif %}
   </section>
 
-  <!-- время запуска -->
   <section class="settings-section" aria-labelledby="time-title">
     <h2 class="section-title" id="time-title">
       Время запуска
     </h2>
 
-    {% set start =
-
-
-value('start_mode', 'START_MODE', 'manual') %}
+    {% set start = value('start_mode', 'START_MODE', 'manual') %}
 
     <label>
       Способ запуска
-
       <select name="start_mode">
         <option
           value="manual"
@@ -444,18 +412,18 @@ value('start_mode', 'START_MODE', 'manual') %}
 
     <label>
       Дата и время сервера для запуска по расписанию
-
       <input
         type="datetime-local"
         name="start_date"
         value="{{ request.form.get('start_date', quiz['START_DATE'].strftime('%Y-%m-%dT%H:%M') if quiz and quiz['START_DATE'] else '') }}"
       >
-    </label>
+
+
+</label>
 
     <div class="settings-row">
       <label>
         Обратный отсчёт, секунд
-
         <input
           type="number"
           name="countdown_seconds"
@@ -468,7 +436,6 @@ value('start_mode', 'START_MODE', 'manual') %}
 
       <label>
         Время ответа, секунд
-
         <input
           type="number"
           name="timer"
@@ -481,7 +448,6 @@ value('start_mode', 'START_MODE', 'manual') %}
 
       <label>
         Показ результата, секунд
-
         <input
           type="number"
           name="reveal_time_seconds"
@@ -494,7 +460,6 @@ value('start_mode', 'START_MODE', 'manual') %}
     </div>
   </section>
 
-  <!-- правила игры -->
   <section class="settings-section" aria-labelledby="rules-title">
     <h2 class="section-title" id="rules-title">
       Правила игры
@@ -504,7 +469,6 @@ value('start_mode', 'START_MODE', 'manual') %}
 
     <label>
       Начисление очков
-
       <select name="scoring_mode">
         <option
           value="fixed"
@@ -540,7 +504,6 @@ value('start_mode', 'START_MODE', 'manual') %}
     </label>
   </section>
 
-  <!-- отмена слева и сохранение справа -->
   <div class="form-actions">
     <a
       class="cancel-button"
@@ -554,4 +517,16 @@ value('start_mode', 'START_MODE', 'manual') %}
     </button>
   </div>
 </form>
+<script>
+// показывает выбранную обложку до сохранения формы
+const coverInput = document.querySelector('input[name="cover"]');
+const coverPreview = document.getElementById('cover-preview');
+const savedCover = coverPreview.src;
+let previewUrl = null;
+coverInput.addEventListener('change', () => {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = coverInput.files.length ? URL.createObjectURL(coverInput.files[0]) : null;
+  coverPreview.src = previewUrl || savedCover;
+});
+</script>
 {% endblock %}

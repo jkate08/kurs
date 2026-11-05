@@ -1,8 +1,12 @@
+// вид вопроса и варианты
+
 function updateAnswers(form) {
     const kind = form.querySelector('[name="question_type"]').value;
     const opened = kind === 'Открытый';
     const poll = kind === 'Голосование';
+
     const area = form.querySelector('.answers-area');
+    const points = form.querySelector('[name="points"]');
 
     area.hidden = opened;
 
@@ -10,7 +14,6 @@ function updateAnswers(form) {
         field.disabled = opened;
     });
 
-    const points = form.querySelector('[name="points"]');
     points.readOnly = poll;
 
     if (poll) {
@@ -25,7 +28,7 @@ function updateAnswers(form) {
 
         const correct = row.querySelector('[name="correct"]');
 
-        correct.type = kind === 'Обычный' ? 'radio' : 'checkbox';
+        correct.type = 'checkbox';
         correct.value = index;
         correct.disabled = opened || poll;
 
@@ -45,13 +48,26 @@ function updateAnswers(form) {
     });
 }
 
+// кнопки редактора
+
 document.querySelectorAll('.question-form').forEach(form => {
     form.addEventListener('input', () => {
         form.dataset.changed = 'yes';
     });
 
-    form.addEventListener('change', () => {
+    form.addEventListener('change', event => {
         form.dataset.changed = 'yes';
+        // в обычном вопросе выбирается только один правильный ответ
+        if (
+            event.target.name === 'correct' && event.target.checked &&
+            form.querySelector('[name="question_type"]').value === 'Обычный'
+        ) {
+            form.querySelectorAll('[name="correct"]').forEach(field => {
+                if (field !== event.target) {
+                    field.checked = false;
+                }
+            });
+        }
     });
 
     form.querySelector('[name="question_type"]').addEventListener(
@@ -65,34 +81,37 @@ document.querySelectorAll('.question-form').forEach(form => {
             return;
         }
 
-        form.dataset.changed = 'yes';
-
         const row = document.getElementById('answer-template')
             .content.cloneNode(true);
 
         form.querySelector('.answers-list').append(row);
+        form.dataset.changed = 'yes';
+
         updateAnswers(form);
     });
 
     form.querySelector('.answers-list').addEventListener('click', event => {
         const row = event.target.closest('.answer-row');
+        const button = event.target;
 
-        if (!row || event.target.tagName !== 'BUTTON') {
+        if (!row || button.tagName !== 'BUTTON') {
             return;
         }
 
-        if (event.target.classList.contains('remove-answer')) {
+        if (button.classList.contains('remove-answer')) {
             row.remove();
+
         } else if (
-            event.target.classList.contains('move-up') &&
+            button.classList.contains('move-up') &&
             row.previousElementSibling
         ) {
             row.parentNode.insertBefore(
                 row,
                 row.previousElementSibling
             );
+
         } else if (
-            event.target.classList.contains('move-down') &&
+            button.classList.contains('move-down') &&
             row.nextElementSibling
         ) {
             row.parentNode.insertBefore(
@@ -107,6 +126,8 @@ document.querySelectorAll('.question-form').forEach(form => {
 
     updateAnswers(form);
 });
+
+// несохранённые изменения
 
 window.addEventListener('beforeunload', event => {
     if (document.querySelector('.question-form[data-changed="yes"]')) {

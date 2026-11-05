@@ -1,5 +1,5 @@
 <section class="question-card">
-  <!-- номер текущего вопроса -->
+  <!-- текущий вопрос -->
   <p class="question-progress">
     Вопрос {{ quiz['QUESTION_NUMBER'] }}
     из {{ quiz['QUESTION_COUNT'] }}
@@ -9,31 +9,19 @@
 
   {% if quiz['STATUS'] == 'question' %}
     {% if answered %}
-      <!-- сообщение после отправки -->
       <p class="answer-saved">
         Ответ сохранён. Дождитесь окончания времени.
       </p>
     {% else %}
-      <!-- форма ответа -->
       <form
         id="answer-form"
         method="post"
         action="{{ url_for('participant.answer') }}"
       >
-        <input
-          type="hidden"
-          name="csrf_token"
-          value="{{ csrf_token() }}"
-        >
-
-        <input
-          type="hidden"
-          name="question_id"
-          value="{{ question['ID'] }}"
-        >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="question_id" value="{{ question['ID'] }}">
 
         {% if question['QUESTION_TYPE'] == 'Открытый' %}
-          <!-- открытый ответ -->
           <label for="answer-text">Ваш ответ</label>
 
           <textarea
@@ -44,14 +32,12 @@
             required
           ></textarea>
         {% else %}
-          <!-- подсказка по выбору -->
           <p>
             {{ 'Выберите все правильные варианты.'
                if question['QUESTION_TYPE'] == 'Множественный'
                else 'Выберите один вариант.' }}
           </p>
 
-          <!-- варианты ответа -->
           <div class="answer-options">
             {% for answer in answers %}
               <label class="answer-option">
@@ -74,13 +60,12 @@
     {% endif %}
 
   {% else %}
-    <!-- сообщение об отсутствии ответа -->
+    <!-- результат ответа -->
     {% if missed %}
       <p>Вы не отправили ответ на этот вопрос.</p>
     {% endif %}
 
     {% if question['QUESTION_TYPE'] == 'Открытый' %}
-      <!-- результат открытого ответа -->
       {% if not missed %}
         <p>
           Ваш ответ:
@@ -95,7 +80,6 @@
       {% endif %}
 
     {% elif question['QUESTION_TYPE'] == 'Голосование' %}
-      <!-- результат голосования -->
       <p>Результаты голосования. Очки не начисляются.</p>
 
       {% for answer in answers %}
@@ -119,7 +103,6 @@
       {% endfor %}
 
     {% else %}
-      <!-- результат обычного или множественного вопроса -->
       <p>
         Начислено очков:
         <strong>{{ points }}</strong>
@@ -146,12 +129,8 @@
       {% endfor %}
     {% endif %}
 
-    <!-- общее пояснение вопроса -->
     {% if question['EXPLANATION'] %}
-      <div
-
-
-class="question-explanation">
+      <div class="question-explanation">
         <h3>Пояснение</h3>
         <p>{{ question['EXPLANATION'] }}</p>
       </div>
