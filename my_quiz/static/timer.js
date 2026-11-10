@@ -16,8 +16,7 @@ let deadline = null;
 let lastUpdate = null;
 let stopped = false;
 
-// показ времени
-
+// обновляет таймер на экране
 function drawTimer() {
     timer.hidden = true;
 
@@ -42,24 +41,22 @@ function drawTimer() {
     );
 }
 
-// доступные кнопки
-
+// показывает доступные кнопки
 function showControls(status) {
-    document.querySelectorAll('[data-states]').forEach(element => {
+    for (const element of document.querySelectorAll('[data-states]')) {
         const visible = element.dataset.states
             .split(' ')
             .includes(status);
 
         element.hidden = !visible;
 
-        element.querySelectorAll('button, input').forEach(input => {
+        for (const input of element.querySelectorAll('button, input')) {
             input.disabled = !visible;
-        });
-    });
+        }
+    }
 }
 
-// обновление состояния
-
+// запрашивает состояние игры
 async function updateState() {
     if (stopped) {
         return;
@@ -116,6 +113,11 @@ async function updateState() {
             message.textContent = messages[data.status] || '';
         }
 
+        const participants = document.getElementById('quiz-participants');
+        if (participants && participants.innerHTML !== data.participants_html) {
+            participants.innerHTML = data.participants_html;
+        }
+
         const screen = document.getElementById('creator-question-area');
         if (screen && typeof data.html === 'string' && screen.innerHTML !== data.html) {
             screen.innerHTML = data.html;
@@ -123,11 +125,13 @@ async function updateState() {
 
         const timerLabel = document.getElementById('timer-label');
         if (timerLabel) {
-            timerLabel.textContent = data.status === 'question'
-                ? 'На ответ осталось:'
-                : data.status === 'countdown'
-                    ? 'До начала игры:'
-                    : 'До следующего этапа:';
+            if (data.status === 'question') {
+                timerLabel.textContent = 'На ответ осталось:';
+            } else if (data.status === 'countdown') {
+                timerLabel.textContent = 'До начала игры:';
+            } else {
+                timerLabel.textContent = 'До следующего этапа:';
+            }
         }
 
         settings.dataset.status = data.status;

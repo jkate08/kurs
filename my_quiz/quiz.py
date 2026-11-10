@@ -1,3 +1,5 @@
+# управление викторинами
+
 import io
 import re
 import secrets
@@ -15,6 +17,7 @@ from flask import (
 
 from my_quiz.auth import login_required
 from my_quiz.db import get_db
+from my_quiz.presence import connected_players
 from my_quiz.game import (
     begin_game, clear_game, clear_players, refresh_game,
 )
@@ -22,7 +25,7 @@ from my_quiz.security import check_csrf
 
 bp = Blueprint('quiz', __name__, url_prefix='/quizzes')
 
-# создаёт папку обложек при необходимости и возвращает её путь
+# создаёт папку обложек
 def cover_directory():
     directory = Path(
         current_app.config.get(
@@ -35,7 +38,7 @@ def cover_directory():
 
     return directory
 
-# проверяет загруженную обложку и сохраняет её в формате jpeg
+# проверяет и сохраняет обложку
 def save_cover():
     uploaded = request.files.get('cover')
 
@@ -85,7 +88,7 @@ def save_cover():
 
     return 'uploads/covers/' + filename
 
-# удаляет сохранённую обложку по её пути
+# удаляет файл обложки
 def remove_cover(path):
     if path and re.fullmatch(
         r'uploads/covers/[0-9a-f]{32}\.jpg',
@@ -95,7 +98,7 @@ def remove_cover(path):
             missing_ok=True
         )
 
-# получает викторину текущего создателя и обновляет её состояние
+# находит викторину создателя
 def owned_quiz(quiz_id):
     cursor = get_db().cursor()
 
@@ -114,7 +117,7 @@ def owned_quiz(quiz_id):
 
     return quiz
 
-# читает и проверяет настройки викторины из формы
+# проверяет настройки формы
 def read_settings():
     form = request.form
 
@@ -184,12 +187,28 @@ def read_settings():
         description or None,
         start_mode,
         start_date,
-        *values,
+        values[0],
+        values[1],
+        values[2],
         scoring_mode,
         form.get('show_leaderboard') == 'on',
     )
 
-# открывает список викторин вошедшего создателя
+# выбирает состояние после сохранения
+def settings_status(start_mode, previous='draft'):
+    if start_mode == 'scheduled':
+        if previous == 'finished':
+            raise ValueError(
+                'Сначала подготовьте повторную игру, затем задайте расписание.'
+            )
+        return 'waiting'
+    if previous == 'finished':
+        return 'finished'
+    else:
+        return 'draft'
+
+
+# показывает викторины создателя
 @bp.route('/')
 @login_required
 def index():
@@ -208,7 +227,7 @@ def index():
         quizzes=quizzes,
     )
 
-# создаёт викторину с настройками, обложкой и уникальным кодом
+# создаёт викторину
 @bp.route('/create', methods=['GET', 'POST'])
 @login_required
 def create():
@@ -218,10 +237,11 @@ def create():
 
         try:
             values = read_settings()
+            status = settings_status(values[2])
             cover = save_cover()
 
         except ValueError as error:
-            flash(str(error))
+            flash(str(error).rstrip('.'))
 
         else:
             db = get_db()
@@ -251,10 +271,10 @@ def create():
                                 COVER_PATH, CREATED_AT, STATUS)
                                VALUES (
                                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                                   CURRENT_TIMESTAMP, 'draft'
+                                   CURRENT_TIMESTAMP, ?
                                )
                                RETURNING ID''',
-                            (g.user['ID'], *values, pin, cover),
+                            [g.user['ID']] + list(values) + [pin, cover, status],
                         )
 
                         quiz_id = cursor.fetchone()[0]
@@ -281,7 +301,7 @@ def create():
                 remove_cover(cover)
                 raise
 
-            flash('Викторина создана.')
+            flash('Викторина создана')
 
             return redirect(
                 url_for('quiz.invite', quiz_id=quiz_id)
@@ -292,7 +312,7 @@ def create():
         quiz=None,
     )
 
-# открывает настройки викторины и сохраняет их изменения
+# сохраняет настройки викторины
 @bp.route('/<int:quiz_id>/edit',
 
 
@@ -301,7 +321,11 @@ methods=['GET', 'POST'])
 def edit(quiz_id):
     quiz = owned_quiz(quiz_id)
 
-    if quiz['STATUS'] not in ('draft', 'finished'):
+    if not (
+        quiz['STATUS'] in ('draft', 'finished')
+        or (quiz['STATUS'] == 'waiting'
+            and quiz['START_MODE'].strip() == 'scheduled')
+    ):
         abort(
             409,
             'Сначала завершите игру или закройте вход участников.',
@@ -313,10 +337,11 @@ def edit(quiz_id):
 
         try:
             values = read_settings()
+            status = settings_status(values[2], quiz['STATUS'])
             cover = save_cover()
 
         except ValueError as error:
-            flash(str(error))
+            flash(str(error).rstrip('.'))
 
         else:
             db = get_db()
@@ -330,15 +355,16 @@ def edit(quiz_id):
                        START_MODE=?, START_DATE=?,
                        COUNTDOWN_SECONDS=?, TIMER=?,
                        REVEAL_TIME_SECONDS=?, SCORING_MODE=?,
-                       SHOW_LEADERBOARD=?, COVER_PATH=?
+                       SHOW_LEADERBOARD=?, COVER_PATH=?, STATUS=?
                        WHERE ID=? AND CREATOR_ID=?
-                       AND STATUS IN ('draft', 'finished')''',
-                    (
-                        *values,
+                       AND (STATUS IN ('draft', 'finished')
+                            OR (STATUS='waiting' AND START_MODE='scheduled'))''',
+                    list(values) + [
                         cover or quiz['COVER_PATH'],
+                        status,
                         quiz_id,
                         g.user['ID'],
-                    ),
+                    ],
                 )
 
                 if cursor.rowcount != 1:
@@ -362,7 +388,7 @@ def edit(quiz_id):
             if cover:
                 remove_cover(quiz['COVER_PATH'])
 
-            flash('Изменения сохранены.')
+            flash('Изменения сохранены')
 
             return redirect(
                 url_for('quiz.invite', quiz_id=quiz_id)
@@ -373,7 +399,7 @@ def edit(quiz_id):
         quiz=quiz,
     )
 
-# открывает страницу приглашения с кодом и ссылкой подключения
+# открывает страницу викторины
 @bp.route('/<int:quiz_id>')
 @login_required
 def invite(quiz_id):
@@ -385,13 +411,16 @@ def invite(quiz_id):
         _external=True,
     )
 
+    participants = connected_players(get_db().cursor(), quiz_id)
+
     return render_template(
         'quiz/invite.html',
         quiz=quiz,
         join_url=join_url,
+        participants=participants,
     )
 
-# создаёт qr-код со ссылкой подключения к викторине
+# создаёт код подключения
 @bp.route('/<int:quiz_id>/qr.svg')
 @login_required
 def qr(quiz_id):
@@ -417,7 +446,7 @@ def qr(quiz_id):
         mimetype='image/svg+xml',
     )
 
-# отдаёт браузеру изображение сохранённой обложки
+# показывает обложку
 @bp.route('/covers/<filename>')
 def cover(filename):
     if not re.fullmatch(r'[0-9a-f]{32}\.jpg', filename):
@@ -428,7 +457,7 @@ def cover(filename):
         filename,
     )
 
-# открывает вход, запускает, завершает или сбрасывает игру
+# управляет запуском и входом игроков
 @bp.route('/<int:quiz_id>/admission', methods=['POST'])
 @login_required
 def admission(quiz_id):
@@ -473,7 +502,7 @@ def admission(quiz_id):
             'countdown',
             'question',
             'reveal',
-        ): 
+        ):
             status = 'finished'
 
         elif action == 'reset' and quiz['STATUS'] == 'finished':
@@ -512,7 +541,7 @@ def admission(quiz_id):
 
     except ValueError as error:
         db.rollback()
-        flash(str(error))
+        flash(str(error).rstrip('.'))
 
     except fdb.DatabaseError:
         db.rollback()
@@ -522,7 +551,7 @@ def admission(quiz_id):
         url_for('quiz.invite', quiz_id=quiz_id)
     )
 
-# удаляет викторину, вопросы, варианты, участников и ответы
+# удаляет викторину и её данные
 @bp.route('/<int:quiz_id>/delete', methods=['GET', 'POST'])
 @login_required
 def delete(quiz_id):
@@ -590,7 +619,7 @@ def delete(quiz_id):
         clear_game(quiz_id)
         remove_cover(quiz['COVER_PATH'])
 
-        flash('Викторина удалена.')
+        flash('Викторина удалена')
 
         return redirect(url_for('quiz.index'))
 

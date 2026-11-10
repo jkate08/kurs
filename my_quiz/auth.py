@@ -1,3 +1,5 @@
+# регистрация и вход создателя
+
 from functools import wraps
 
 import fdb
@@ -15,7 +17,7 @@ from my_quiz.security import check_csrf
 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
 
-# определяет вошедшего создателя перед обработкой запроса
+# находит вошедшего создателя
 @bp.before_app_request
 def load_logged_in_user():
     g.user = None
@@ -31,7 +33,7 @@ def load_logged_in_user():
 
         g.user = cursor.fetchonemap()
 
-# проверяет данные регистрации и создаёт аккаунт создателя
+# регистрирует создателя
 @bp.route('/register', methods=['GET', 'POST'])
 def register():
     if g.user is not None:
@@ -116,11 +118,11 @@ def register():
                     flash('Регистрация прошла успешно!')
                     return redirect(url_for('auth.login'))
 
-        flash(error)
+        flash(error.rstrip('.'))
 
     return render_template('auth/register.html')
 
-# проверяет почту и пароль и сохраняет вход в сессии
+# проверяет почту и пароль
 @bp.route('/login', methods=['GET', 'POST'])
 def login():
     if g.user is not None:
@@ -145,11 +147,11 @@ def login():
 
             return redirect(url_for('quiz.index'))
 
-        flash('Неверная почта или пароль.')
+        flash('Неверная почта или пароль')
 
     return render_template('auth/login.html')
 
-# очищает сессию и возвращает на страницу входа
+# завершает вход создателя
 @bp.route('/logout', methods=['POST'])
 def logout():
     check_csrf()
@@ -157,9 +159,9 @@ def logout():
 
     return redirect(url_for('auth.login'))
 
-# добавляет проверку входа к страницам создателя
+# ограничивает доступ без входа
 def login_required(view):
-    # сохраняет имя исходного обработчика для flask
+    # проверяет вход перед открытием страницы
     @wraps(view)
     def wrapped_view(**kwargs):
         # перенаправляет на вход или открывает нужную страницу

@@ -1,16 +1,18 @@
+# защита форм
+
 import hmac
 import secrets
 
 from flask import abort, request, session
 
-# создаёт токен защиты формы и хранит его в сессии
+# создаёт токен для формы
 def csrf_token():
     if '_quiz_csrf' not in session:
         session['_quiz_csrf'] = secrets.token_hex(32)
 
     return session['_quiz_csrf']
 
-# проверяет, что отправленная форма содержит правильный токен
+# проверяет токен формы
 def check_csrf():
     expected = session.get('_quiz_csrf', '').encode('utf-8')
     received = request.form.get('csrf_token', '').encode('utf-8')

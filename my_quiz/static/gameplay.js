@@ -24,8 +24,7 @@ let stopped = false;
 let nextUpdate = null;
 let revision = 0;
 
-// таймер и доступность ответа
-
+// обновляет таймер на экране
 function drawTimer() {
     const stale =
         lastUpdate === null ||
@@ -51,14 +50,13 @@ function drawTimer() {
             deadline === null ||
             performance.now() >= deadline;
 
-        form.querySelectorAll('input, textarea, button').forEach(field => {
+        for (const field of form.querySelectorAll('input, textarea, button')) {
             field.disabled = disabled;
-        });
+        }
     }
 }
 
-// обновление игрового экрана
-
+// запрашивает состояние игры
 async function updateState() {
     if (busy || posting || stopped) return;
 
@@ -164,7 +162,8 @@ async function updateState() {
 
 // отправка ответа
 
-area.addEventListener('submit', async event => {
+// обрабатывает отправку формы
+area.addEventListener('submit', async function (event) {
     const form = event.target;
 
     if (form.id !== 'answer-form') return;
@@ -198,11 +197,8 @@ area.addEventListener('submit', async event => {
             signal: AbortSignal.timeout(10000)
         });
 
-        if (
-            !response.headers
-                .get('content-type')
-                ?.includes('application/json')
-        ) {
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
             throw new Error(
                 'Не удалось отправить ответ. ' +
                 'Обновите страницу и проверьте подключение.'

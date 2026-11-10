@@ -1,10 +1,12 @@
+# ответы и очки игроков
+
 from datetime import datetime
 
 from flask import render_template
 
 from my_quiz.db import get_db
 
-# рассчитывает очки за правильный ответ с учётом режима игры
+# считает очки за ответ
 def awarded_points(points, mode, spent_ms, limit_ms):
     if mode == 'fixed':
         return points
@@ -13,7 +15,7 @@ def awarded_points(points, mode, spent_ms, limit_ms):
         points * (2 * limit_ms - spent_ms) + limit_ms
     ) // (2 * limit_ms)
 
-# записывает ответ и обновляет общий счёт и время участника
+# записывает ответ и обновляет счёт
 def record_answer(
     cursor,
     player_id,
@@ -26,6 +28,9 @@ def record_answer(
 ):
     # каждый выбранный вариант сохраняется отдельной записью
     for index, answer_id in enumerate(choices or [None]):
+        answer_points = 0
+        if index == 0:
+            answer_points = points
         cursor.execute(
             '''INSERT INTO PLAYER_ANSWERS
                (PLAYER_ID, QUESTION_ID, ANSWER_ID, ANSWER_TEXT,
@@ -38,7 +43,7 @@ def record_answer(
                 text,
                 submitted_at,
                 spent_ms,
-                points if index == 0 else 0,
+                answer_points,
             ),
         )
 
@@ -50,7 +55,7 @@ def record_answer(
         (points or 0, spent_ms, player_id),
     )
 
-# проверяет отправленный ответ, начисляет очки и сохраняет его
+# проверяет и сохраняет ответ
 def save_answer(player, form):
     quiz = player['QUIZ']
 
@@ -124,10 +129,11 @@ def save_answer(player, form):
     else:
         # проверка выбранных вариантов
         try:
-            choices = sorted({
-                int(value)
-                for value in form.getlist('answer_id')
-            })
+            for value in form.getlist('answer_id'):
+                answer_id = int(value)
+                if answer_id not in choices:
+                    choices.append(answer_id)
+            choices.sort()
         except ValueError:
             raise ValueError('Некорректный вариант ответа.')
 
@@ -143,13 +149,19 @@ def save_answer(player, form):
         )
         answers = cursor.fetchall()
 
-        available = {row[0] for row in answers}
-        right = {row[0] for row in answers if row[1]}
+        available = set()
+        for row in answers:
+            available.add(row[0])
+        right = set()
+        for row in answers:
+            if row[1]:
+                right.add(row[0])
 
-        if not set(choices).issubset(available):
-            raise ValueError(
-                'Выбранный вариант не относится к этому вопросу.'
-            )
+        for answer_id in choices:
+            if answer_id not in available:
+                raise ValueError(
+                    'Выбранный вариант не относится к этому вопросу.'
+                )
 
 
         correct = bool(right) and set(choices) == right
@@ -197,7 +209,7 @@ def save_answer(player, form):
         points,
     )
 
-# собирает данные вопроса и результата для экрана участника
+# готовит вопрос и результаты игрока
 def player_data(player):
     quiz = player['QUIZ']
     cursor = get_db().cursor()
@@ -216,14 +228,15 @@ def player_data(player):
     )
     pending = cursor.fetchone()[0] > 0
 
+    total_seconds = None
+    if total_time is not None:
+        total_seconds = round(total_time / 1000, 3)
+
     data = {
         'status': quiz['STATUS'],
         'remaining_ms': quiz.get('REMAINING_MS'),
         'total_score': score or 0,
-        'total_time_seconds': (
-            None if total_time is None
-            else round(total_time / 1000, 3)
-        ),
+        'total_time_seconds': total_seconds,
         'pending': pending,
         'question_id': quiz.get('CURRENT_QUESTION_ID'),
         'answered': False,
@@ -233,10 +246,19 @@ def player_data(player):
     if quiz['STATUS'] == 'finished':
         from my_quiz.statistics import ranking
         players = ranking(cursor, quiz['ID'])
+        rating_pending = False
+        for item in players:
+            if item['PENDING']:
+                rating_pending = True
+                break
+
+        visible_players = None
+        if quiz['SHOW_LEADERBOARD']:
+            visible_players = players
         data['html'] = render_template(
             'participant/results.html', player=player, data=data,
-            players=players if quiz['SHOW_LEADERBOARD'] else None,
-            rating_pending=any(p['PENDING'] for p in players),
+            players=visible_players,
+            rating_pending=rating_pending,
         )
 
     if quiz['STATUS'] not in ('question', 'reveal'):
@@ -258,10 +280,9 @@ def player_data(player):
            ORDER BY ANSWER_ORDER, ID''',
         (question_id,),
     )
-    answers = [
-        dict(row.items())
-        for row in cursor.fetchallmap()
-    ]
+    answers = []
+    for row in cursor.fetchallmap():
+        answers.append(dict(row.items()))
 
     # загрузка ответа участника на текущий вопрос
     cursor.execute(
@@ -271,26 +292,30 @@ def player_data(player):
            ORDER BY ID''',
         (player['ID'], question_id),
     )
-    rows = [
-        dict(row.items())
-        for row in cursor.fetchallmap()
-    ]
+    rows = []
+    for row in cursor.fetchallmap():
+        rows.append(dict(row.items()))
 
     data['answered'] = bool(rows)
 
-    chosen = {
-        row['ANSWER_ID']
-        for row in rows
-        if row['ANSWER_ID'] is not None
-    }
+    chosen = set()
+    for row in rows:
+        if row['ANSWER_ID'] is not None:
+            chosen.add(row['ANSWER_ID'])
 
-    text = rows[0]['ANSWER_TEXT'] if rows else None
-    points = sum(row['AWARDED_POINTS'] or 0 for row in rows)
+    if rows:
+        text = rows[0]['ANSWER_TEXT']
+    else:
+        text = None
+    points = 0
+    for row in rows:
+        points += row['AWARDED_POINTS'] or 0
 
-    question_pending = any(
-        row['AWARDED_POINTS'] is None
-        for row in rows
-    )
+    question_pending = False
+    for row in rows:
+        if row['AWARDED_POINTS'] is None:
+            question_pending = True
+            break
 
     # подсчёт голосов после окончания времени ответа
     votes = {}

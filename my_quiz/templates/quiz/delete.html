@@ -1,3 +1,4 @@
+{# окно удаления викторины #}
 {% extends 'quiz_base.html' %}
 
 {% block title %}Удаление викторины{% endblock %}
@@ -17,6 +18,7 @@
       {{ g.user['FIRST_NAME'] }}
     </span>
 
+    <!-- кнопка выхода создателя -->
     <form
       class="exit-form"
       method="post"
@@ -30,7 +32,8 @@
 
 {% block content %}
 <style>
-  /* оформление страницы */
+  
+  /* фон страницы */
   body {
     max-width: none;
     min-height: 100vh;
@@ -46,6 +49,7 @@
     font-family: Arial, sans-serif;
   }
 
+  /* верхняя панель */
   nav {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -57,6 +61,7 @@
     background: #57a8c07a;
   }
 
+  /* верхняя панель */
   nav .quizzes-link,
   nav .play-link,
   .exit-form button {
@@ -78,15 +83,18 @@
     cursor: pointer;
   }
 
+  /* верхняя панель */
   nav .quizzes-link {
     grid-column: 1;
     justify-self: start;
   }
 
+  /* верхняя панель */
   nav .play-link {
     grid-column: 2;
   }
 
+  /* имя создателя и выход */
   .creator-menu {
     grid-column: 3;
     justify-self: end;
@@ -97,16 +105,19 @@
     color: white;
   }
 
+  /* имя создателя и выход */
   .creator-name {
     font-size: 16px;
     overflow-wrap: anywhere;
   }
 
+  /* блоки формы */
   .exit-form {
     margin: 0;
     flex-shrink: 0;
   }
 
+  /* верхняя панель */
   nav .quizzes-link:hover,
   nav .play-link:hover,
   .exit-form button:hover {
@@ -115,12 +126,14 @@
     text-decoration: none;
   }
 
+  /* верхняя панель */
   nav a:focus-visible,
   .exit-form button:focus-visible {
     outline: 2px solid white;
     outline-offset: 3px;
   }
 
+  /* уведомления и ошибки */
   .notice {
     width: fit-content;
     max-width: calc(100% - 32px);
@@ -134,6 +147,7 @@
     overflow-wrap: anywhere;
   }
 
+  /* окно страницы */
   main {
     max-width: 850px;
     margin: 30px auto;
@@ -144,16 +158,19 @@
     color: #242238;
   }
 
+  /* заголовки */
   h1 {
     margin-top: 0;
     overflow-wrap: anywhere;
   }
 
+  /* оформление элементов страницы */
   .delete-description {
     margin: 24px 0;
     line-height: 1.6;
   }
 
+  /* поля формы */
   .confirm-label {
     display: flex;
     align-items: center;
@@ -162,6 +179,7 @@
     cursor: pointer;
   }
 
+  /* поля формы */
   .confirm-label input {
     width: 18px;
     height: 18px;
@@ -170,6 +188,7 @@
     accent-color: #b54a5b;
   }
 
+  /* кнопки управления */
   .delete-actions {
     display: flex;
     justify-content: space-between;
@@ -179,6 +198,7 @@
     margin-top: 30px;
   }
 
+  /* кнопки управления */
   .delete-button,
   .cancel-button {
     display: inline-flex;
@@ -198,15 +218,18 @@
     cursor: pointer;
   }
 
+  /* кнопки управления */
   .delete-button {
     border-color: #b54a5b;
     color: #9c3041;
   }
 
+  /* кнопки управления */
   .delete-button:hover {
     background: #fff0f2;
   }
 
+  /* кнопки управления */
   .cancel-button {
     margin-left: auto;
     border-color: #896bb0;
@@ -215,16 +238,19 @@
 
 }
 
+  /* кнопки управления */
   .cancel-button:hover {
     background: #f2edf8;
   }
 
+  /* кнопки управления */
   .delete-button:focus-visible,
   .cancel-button:focus-visible {
     outline: 2px solid #896bb0;
     outline-offset: 3px;
   }
 
+  /* оформление на небольшом экране */
   @media (max-width: 700px) {
     nav {
       grid-template-columns: 1fr;
@@ -232,17 +258,20 @@
       padding: 12px 16px;
     }
 
+    /* верхняя панель */
     nav .quizzes-link,
     nav .play-link {
       grid-column: 1;
       justify-self: center;
     }
 
+    /* имя создателя и выход */
     .creator-menu {
       grid-column: 1;
       justify-self: end;
     }
 
+    /* верхняя панель */
     nav .quizzes-link,
     nav .play-link,
     .exit-form button {
@@ -250,6 +279,7 @@
       font-size: 14px;
     }
 
+    /* окно страницы */
     main {
       margin: 24px 16px;
       padding: 24px 20px;

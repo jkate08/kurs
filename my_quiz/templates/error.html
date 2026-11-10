@@ -1,3 +1,4 @@
+{# окно ошибки #}
 {% extends 'quiz_base.html' %}
 
 {% block title %}Ошибка загрузки{% endblock %}
@@ -6,7 +7,7 @@
   <!-- сообщение об ошибке -->
   <h1>Не удалось загрузить файл</h1>
 
-  <p>{{ message }}</p>
+  <p>{{ message.rstrip('.') }}</p>
 
   <p>
     <a href="{{ url_for('quiz.index') }}">Мои викторины</a>

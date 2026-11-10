@@ -1,7 +1,10 @@
+# обновление игровых экранов
+
 from flask import Blueprint, current_app, jsonify, render_template
 
 from my_quiz.auth import login_required
 from my_quiz.db import get_db
+from my_quiz.presence import connected_players
 from my_quiz.gameplay import player_data
 from my_quiz.participant import _current_player
 from my_quiz.quiz import owned_quiz
@@ -9,7 +12,7 @@ from my_quiz.statistics import ranking
 
 bp = Blueprint('timer', __name__, url_prefix='/timer')
 
-# формирует ответ с состоянием игры и запрещает его кэширование
+# отправляет состояние без кэширования
 def state_response(data):
     data['label'] = current_app.jinja_env.filters['status_ru'](
         data['status']
@@ -20,11 +23,13 @@ def state_response(data):
 
     return response
 
-# передаёт состояние и оставшееся время на страницу создателя
+# обновляет экран создателя
 @bp.route('/quizzes/<int:quiz_id>')
 @login_required
 def creator_state(quiz_id):
     quiz = owned_quiz(quiz_id)
+
+    participants = connected_players(get_db().cursor(), quiz_id)
 
     question = None
     answers = []
@@ -43,7 +48,9 @@ def creator_state(quiz_id):
                 'SELECT * FROM ANSWERS WHERE QUESTION_ID=? ORDER BY ANSWER_ORDER, ID',
                 (question['ID'],),
             )
-            answers = [dict(row.items()) for row in cursor.fetchallmap()]
+            answers = []
+            for row in cursor.fetchallmap():
+                answers.append(dict(row.items()))
             if quiz['STATUS'] == 'reveal' and question['QUESTION_TYPE'] == 'Голосование':
                 cursor.execute(
                     'SELECT ANSWER_ID, COUNT(*) FROM PLAYER_ANSWERS '
@@ -52,20 +59,32 @@ def creator_state(quiz_id):
                 )
                 votes = dict(cursor.fetchall())
 
-    players = ranking(get_db().cursor(), quiz_id) if quiz['STATUS'] == 'finished' else []
+    if quiz['STATUS'] == 'finished':
+        players = ranking(get_db().cursor(), quiz_id)
+    else:
+        players = []
+
+    rating_pending = False
+    for player in players:
+        if player['PENDING']:
+            rating_pending = True
+            break
 
     return state_response({
+        'participants_html': render_template(
+            'quiz/participants.html', participants=participants,
+        ),
         'status': quiz['STATUS'],
         'remaining_ms': quiz.get('REMAINING_MS'),
         'question_id': quiz.get('CURRENT_QUESTION_ID'),
         'html': render_template(
             'quiz/live_question.html', quiz=quiz, question=question,
             answers=answers, votes=votes, players=players,
-            rating_pending=any(player['PENDING'] for player in players),
+            rating_pending=rating_pending,
         ),
     })
 
-# передаёт участнику время, вопрос и данные результата
+# обновляет экран игрока
 @bp.route('/player')
 def player_state():
     player = _current_player(get_db().cursor())

@@ -1,0 +1,11 @@
+{# список подключившихся участников #}
+<h3>Участники: {{ participants | length }}</h3>
+{% if participants %}
+  <ol class="participants-list">
+    {% for participant in participants %}
+      <li>{{ participant['PLAYER_NAME'] }}</li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="participants-empty">Пока никто не присоединился</p>
+{% endif %}

@@ -1,5 +1,4 @@
-// вид вопроса и варианты
-
+// обновляет варианты по типу вопроса
 function updateAnswers(form) {
     const kind = form.querySelector('[name="question_type"]').value;
     const opened = kind === 'Открытый';
@@ -9,10 +8,13 @@ function updateAnswers(form) {
     const points = form.querySelector('[name="points"]');
 
     area.hidden = opened;
+    const addAnswer = form.querySelector('.add-answer');
+    addAnswer.hidden = opened;
+    addAnswer.disabled = opened;
 
-    area.querySelectorAll('input, textarea, button').forEach(field => {
+    for (const field of area.querySelectorAll('input, textarea, button')) {
         field.disabled = opened;
-    });
+    }
 
     points.readOnly = poll;
 
@@ -22,7 +24,9 @@ function updateAnswers(form) {
 
     let selected = false;
 
-    form.querySelectorAll('.answer-row').forEach((row, index) => {
+    const rows = form.querySelectorAll('.answer-row');
+    for (let index = 0; index < rows.length; index++) {
+        const row = rows[index];
         row.querySelector('.answer-number').textContent =
             `Вариант ${index + 1}`;
 
@@ -45,37 +49,40 @@ function updateAnswers(form) {
 
             selected = true;
         }
-    });
+    }
 }
 
 // кнопки редактора
 
-document.querySelectorAll('.question-form').forEach(form => {
-    form.addEventListener('input', () => {
+for (const form of document.querySelectorAll('.question-form')) {
+    // отмечает изменение данных
+    form.addEventListener('input', function () {
         form.dataset.changed = 'yes';
     });
 
-    form.addEventListener('change', event => {
+    // обрабатывает выбор в форме
+    form.addEventListener('change', function (event) {
         form.dataset.changed = 'yes';
         // в обычном вопросе выбирается только один правильный ответ
         if (
             event.target.name === 'correct' && event.target.checked &&
             form.querySelector('[name="question_type"]').value === 'Обычный'
         ) {
-            form.querySelectorAll('[name="correct"]').forEach(field => {
+            for (const field of form.querySelectorAll('[name="correct"]')) {
                 if (field !== event.target) {
                     field.checked = false;
                 }
-            });
+            }
         }
     });
 
     form.querySelector('[name="question_type"]').addEventListener(
         'change',
-        () => updateAnswers(form)
+        function () { updateAnswers(form); }
     );
 
-    form.querySelector('.add-answer').addEventListener('click', () => {
+    // обрабатывает нажатие кнопки
+    form.querySelector('.add-answer').addEventListener('click', function () {
         if (form.querySelectorAll('.answer-row').length >= 20) {
             alert('Можно добавить не больше 20 вариантов.');
             return;
@@ -90,7 +97,8 @@ document.querySelectorAll('.question-form').forEach(form => {
         updateAnswers(form);
     });
 
-    form.querySelector('.answers-list').addEventListener('click', event => {
+    // обрабатывает нажатие кнопки
+    form.querySelector('.answers-list').addEventListener('click', function (event) {
         const row = event.target.closest('.answer-row');
         const button = event.target;
 
@@ -125,23 +133,28 @@ document.querySelectorAll('.question-form').forEach(form => {
     });
 
     updateAnswers(form);
-});
+}
 
 // несохранённые изменения
 
-window.addEventListener('beforeunload', event => {
+// предупреждает о несохранённых изменениях
+window.addEventListener('beforeunload', function (event) {
     if (document.querySelector('.question-form[data-changed="yes"]')) {
         event.preventDefault();
         event.returnValue = '';
     }
 });
 
-document.addEventListener('submit', event => {
-    const changed = [
-        ...document.querySelectorAll('.question-form[data-changed="yes"]')
-    ];
-
-    const otherChanges = changed.some(form => form !== event.target);
+// обрабатывает отправку формы
+document.addEventListener('submit', function (event) {
+    const changed = document.querySelectorAll('.question-form[data-changed="yes"]');
+    let otherChanges = false;
+    for (const form of changed) {
+        if (form !== event.target) {
+            otherChanges = true;
+            break;
+        }
+    }
 
     if (
         otherChanges &&
@@ -154,7 +167,7 @@ document.addEventListener('submit', event => {
         return;
     }
 
-    changed.forEach(form => {
+    for (const form of changed) {
         delete form.dataset.changed;
-    });
+    }
 });

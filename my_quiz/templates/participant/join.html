@@ -1,3 +1,4 @@
+{# окно подключения к викторине #}
 {% extends 'quiz_base.html' %}
 
 {% block title %}Подключение к викторине{% endblock %}
@@ -15,7 +16,8 @@
 
 {% block content %}
 <style>
-  /* оформление страницы */
+  
+  /* фон страницы */
   body {
     max-width: none;
     min-height: 100vh;
@@ -32,6 +34,7 @@
     font-family: Arial, sans-serif;
   }
 
+  /* верхняя панель */
   nav {
     display: flex;
     justify-content: center;
@@ -44,6 +47,7 @@
     background: #57a8c07a;
   }
 
+  /* верхняя панель */
   nav .creator-login,
   nav .creator-register {
     display: inline-flex;
@@ -60,25 +64,30 @@
     text-decoration: none;
   }
 
+  /* верхняя панель */
   nav .creator-login {
     background: transparent;
     border: 1px solid white;
   }
 
+  /* верхняя панель */
   nav .creator-login:hover {
     background: transparent;
     border-color: #60bf54;
   }
 
+  /* верхняя панель */
   nav .creator-register {
     background: #60bf54;
     border: 1px solid transparent;
   }
 
+  /* верхняя панель */
   nav .creator-register:hover {
     background: #50aa45;
   }
 
+  /* окно страницы */
   main {
     margin: 0;
     padding: 50px 20px 60px;
@@ -87,6 +96,7 @@
     text-align: center;
   }
 
+  /* окно страницы */
   .main-title {
     max-width: 850px;
     margin: 0 auto 70px;
@@ -97,6 +107,7 @@
     text-align: center;
   }
 
+  /* окно страницы */
   main .join-form {
     width: 100%;
     max-width: 500px;
@@ -107,14 +118,17 @@
     background: #ffffff;
   }
 
+  /* поля формы */
   .join-form .join-field {
     margin: 0;
   }
 
+  /* поля формы */
   .join-form .join-field + .join-field {
     margin-top: 30px;
   }
 
+  /* поля формы */
   .join-form label {
     display: block;
     margin: 0 0 16px;
@@ -126,6 +140,7 @@
     text-align: center;
   }
 
+  /* кнопки управления */
   main .join-form input:not([type=hidden]),
   main .join-form button {
     display: block;
@@ -141,6 +156,7 @@
     font-size: 16px;
   }
 
+  /* поля формы */
   main .join-form input:not([type=hidden]) {
     border: 1px solid #ded7e9;
     background: #f2eff7;
@@ -149,16 +165,19 @@
     caret-color: #242238;
   }
 
+  /* поля формы */
   main .join-form input:not([type=hidden]):focus {
     border-color: #ded7e9;
     outline: none;
     box-shadow: none;
   }
 
+  /* состояние и подключение к игре */
   #pin {
     letter-spacing: 4px;
   }
 
+  /* кнопки управления */
   main .join-form button {
     margin: 50px auto 0;
     border: none;
@@ -168,16 +187,19 @@
     cursor: pointer;
   }
 
+  /* кнопки управления */
   main .join-form button:hover {
     background: #50aa45;
   }
 
+  /* верхняя панель */
   nav a:focus-visible,
   main .join-form button:focus-visible {
     outline: 2px solid white;
     outline-offset: 4px;
   }
 
+  /* уведомления и ошибки */
   .join-form .error {
     display: block;
     margin: 12px 0 0;
@@ -185,10 +207,12 @@
     font-size: 15px;
   }
 
+  /* уведомления и ошибки */
   .join-form .general-error {
     margin: 0 0 24px;
   }
 
+  /* уведомления и ошибки */
   .notice {
     max-width: 600px;
     margin: 20px auto 0;
@@ -196,22 +220,26 @@
     color: #30253f;
   }
 
+  /* оформление на небольшом экране */
   @media (max-width: 480px) {
     nav {
       gap: 10px;
       padding: 14px 12px;
     }
 
+    /* верхняя панель */
     nav .creator-login,
     nav .creator-register {
       padding: 0 16px;
       font-size: 14px;
     }
 
+    /* окно страницы */
     main {
       padding: 35px 16px 40px;
     }
 
+    /* окно страницы */
     .main-title {
       margin-bottom: 50px;
 
@@ -219,10 +247,12 @@
 font-size: 27px;
     }
 
+    /* окно страницы */
     main .join-form {
       padding: 45px 24px;
     }
 
+    /* поля формы */
     .join-form label {
       font-size: 20px;
     }
@@ -234,6 +264,7 @@ font-size: 27px;
   Создавайте и проводите викторины и квизы онлайн и офлайн
 </h1>
 
+<!-- форма подключения игрока -->
 <form
   class="join-form"
   method="post"

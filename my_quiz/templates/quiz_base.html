@@ -1,3 +1,4 @@
+{# общая страница и верхняя панель #}
 <!doctype html>
 <html lang="ru">
 <head>
@@ -6,7 +7,8 @@
   <title>{% block title %}майКвиз{% endblock %}</title>
 
   <style>
-    /* оформление страницы */
+    
+    /* фон страницы */
     body {
       max-width: 850px;
       margin: 30px auto;
@@ -22,6 +24,7 @@
       line-height: 1.5;
     }
 
+    /* верхняя панель */
     nav,
     main {
       margin-bottom: 20px;
@@ -30,24 +33,29 @@
       background: white;
     }
 
+    /* верхняя панель */
     nav a {
       display: inline-block;
       margin-right: 18px;
     }
 
+    /* оформление элементов страницы */
     a {
       color: #5939af;
     }
 
+    /* блоки формы */
     .logout-form {
       display: inline;
     }
 
+    /* поля формы */
     label {
       display: block;
       margin: 14px 0;
     }
 
+    /* поля формы */
     input:not([type=checkbox]):not([type=hidden]),
     textarea,
     select {
@@ -58,6 +66,7 @@
       font: inherit;
     }
 
+    /* кнопки управления */
     button {
       margin: 8px 0;
       padding: 10px 18px;
@@ -65,27 +74,32 @@
       cursor: pointer;
     }
 
+    /* поля формы */
     fieldset {
       margin: 16px 0;
       border: 1px solid #ddd;
       border-radius: 10px;
     }
 
+    /* уведомления и ошибки */
     .notice {
       padding: 12px;
       border-radius: 8px;
       background: #fff2cc;
     }
 
+    /* изображение викторины */
     img {
       max-width: 100%;
     }
 
+    /* состояние и подключение к игре */
     .pin {
       font-size: 36px;
       letter-spacing: 5px;
     }
 
+    /* верхняя панель */
     .quiz-index nav,
     .quiz-index main {
       text-align: center;
@@ -95,6 +109,7 @@
 
 <body data-page="{{ request.endpoint }}" class="{{ 'quiz-index' if request.endpoint == 'quiz.index' else '' }}">
   <!-- верхняя панель -->
+<!-- верхняя панель -->
   <nav>
     {% block navigation %}
       <a href="{{ url_for('home') }}">Войти в игру</a>
@@ -108,6 +123,7 @@
 
         <span>{{ g.user['FIRST_NAME'] }}</span>
 
+        <!-- кнопка выхода создателя -->
         <form
           class="logout-form"
           method="post"
@@ -129,10 +145,11 @@
 
   <!-- уведомления -->
   {% for message in get_flashed_messages() %}
-    <p class="notice">{{ message }}</p>
+    <p class="notice">{{ message.rstrip('.') }}</p>
   {% endfor %}
 
   <!-- содержимое страницы -->
+<!-- общая страница и верхняя панель -->
   <main>
     {% block content %}{% endblock %}
   </main>

@@ -1,3 +1,5 @@
+# этапы и время викторины
+
 import json
 import math
 from datetime import datetime, timedelta
@@ -7,18 +9,18 @@ from flask import current_app
 
 from my_quiz.db import get_db
 
-# возвращает путь к файлу со временем начала викторины
+# возвращает путь к времени старта
 def game_path(quiz_id):
     directory = Path(current_app.instance_path) / 'games'
     directory.mkdir(parents=True, exist_ok=True)
 
     return directory / f'{int(quiz_id)}.json'
 
-# удаляет файл времени запуска викторины
+# удаляет время старта
 def clear_game(quiz_id):
     game_path(quiz_id).unlink(missing_ok=True)
 
-# удаляет участников викторины и их сохранённые ответы
+# удаляет участников и ответы
 def clear_players(cursor, quiz_id):
     cursor.execute(
         '''DELETE FROM PLAYER_ANSWERS
@@ -36,7 +38,7 @@ def clear_players(cursor, quiz_id):
         (quiz_id,),
     )
 
-# получает идентификаторы вопросов в порядке проведения игры
+# получает вопросы по порядку
 def question_ids(cursor, quiz_id):
     cursor.execute(
         '''SELECT ID FROM QUESTIONS
@@ -45,9 +47,12 @@ def question_ids(cursor, quiz_id):
         (quiz_id,),
     )
 
-    return [row[0] for row in cursor.fetchall()]
+    ids = []
+    for row in cursor.fetchall():
+        ids.append(row[0])
+    return ids
 
-# проверяет наличие вопросов и сохраняет время начала игры
+# запускает викторину
 def begin_game(quiz, started_at=None):
     cursor = get_db().cursor()
 
@@ -80,7 +85,7 @@ def begin_game(quiz, started_at=None):
 
     quiz['STATUS'] = 'countdown'
 
-# вычисляет этап игры, индекс вопроса и оставшиеся секунды
+# определяет этап игры
 def phase_at(elapsed, countdown, timer, reveal, count):
     if elapsed < countdown:
         return 'countdown', None, math.ceil(countdown - elapsed)
@@ -99,7 +104,7 @@ def phase_at(elapsed, countdown, timer, reveal, count):
 
     return 'reveal', index, math.ceil(duration - offset)
 
-# обновляет состояние викторины по текущему времени сервера
+# обновляет этап и таймер
 def refresh_game(quiz):
     cursor = get_db().cursor()
 

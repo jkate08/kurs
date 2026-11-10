@@ -1,3 +1,5 @@
+# редактор вопросов и вариантов
+
 import fdb
 from flask import (
     Blueprint, abort, flash, g, redirect,
@@ -6,6 +8,7 @@ from flask import (
 
 from my_quiz.auth import login_required
 from my_quiz.db import get_db
+from my_quiz.game import refresh_game
 from my_quiz.security import check_csrf
 
 bp = Blueprint('questions', __name__, url_prefix='/quizzes')
@@ -17,7 +20,7 @@ TYPES = (
     'Голосование',
 )
 
-# собирает данные вопроса и вариантов из отправленной формы
+# собирает вопрос и варианты из формы
 def read_form():
     texts = request.form.getlist('answer_text')
     explanations = request.form.getlist('answer_explanation')
@@ -45,7 +48,7 @@ def read_form():
         'answers': answers,
     }
 
-# проверяет текст, тип вопроса, очки, порядок и правильные варианты
+# проверяет данные вопроса
 def validate(question):
     kind = question['QUESTION_TYPE']
 
@@ -106,10 +109,9 @@ def validate(question):
             )
 
     # проверка количества правильных вариантов
-    correct_count = sum(
-        answer['IS_CORRECT']
-        for answer in question['answers']
-    )
+    correct_count = 0
+    for answer in question['answers']:
+        correct_count += answer['IS_CORRECT']
 
     if kind == 'Обычный' and correct_count != 1:
         raise ValueError(
@@ -127,7 +129,7 @@ def validate(question):
         for answer in question['answers']:
             answer['IS_CORRECT'] = False
 
-# загружает все вопросы викторины вместе с вариантами ответов
+# загружает вопросы и варианты
 def load_questions(cursor, quiz_id):
     cursor.execute(
         '''SELECT * FROM QUESTIONS
@@ -135,10 +137,9 @@ def load_questions(cursor, quiz_id):
            ORDER BY QUESTION_ORDER, ID''',
         (quiz_id,),
     )
-    questions = [
-        dict(row.items())
-        for row in cursor.fetchallmap()
-    ]
+    questions = []
+    for row in cursor.fetchallmap():
+        questions.append(dict(row.items()))
 
     for question in questions:
         cursor.execute(
@@ -149,14 +150,13 @@ def load_questions(cursor, quiz_id):
 ORDER BY ANSWER_ORDER, ID''',
             (question['ID'],),
         )
-        question['answers'] = [
-            dict(row.items())
-            for row in cursor.fetchallmap()
-        ]
+        question['answers'] = []
+        for row in cursor.fetchallmap():
+            question['answers'].append(dict(row.items()))
 
     return questions
 
-# открывает редактор и обрабатывает добавление, сохранение и удаление
+# добавляет изменяет и удаляет вопросы
 @bp.route('/<int:quiz_id>/questions', methods=['GET', 'POST'])
 @login_required
 def editor(quiz_id):
@@ -177,6 +177,7 @@ def editor(quiz_id):
         abort(404)
 
     quiz = dict(row.items())
+    refresh_game(quiz)
 
     # редактирование закрыто, если уже сохранены ответы игроков
     cursor.execute(
@@ -189,7 +190,11 @@ def editor(quiz_id):
     has_answers = cursor.fetchone()[0] > 0
 
     editable = (
-        quiz['STATUS'].strip() in ('draft', 'finished')
+        (
+            quiz['STATUS'].strip() in ('draft', 'finished')
+            or (quiz['STATUS'].strip() == 'waiting'
+                and quiz['START_MODE'].strip() == 'scheduled')
+        )
         and not has_answers
     )
 
@@ -334,7 +339,7 @@ WHERE ID=? AND QUIZ_ID=?''',
                 'save': 'Вопрос сохранён',
                 'delete': 'Вопрос удалён',
             }
-            flash(messages[action])
+            flash(messages[action].rstrip('.'))
 
             target = url_for(
                 'questions.editor',
@@ -348,7 +353,7 @@ WHERE ID=? AND QUIZ_ID=?''',
 
         except ValueError as error:
             db.rollback()
-            flash(str(error))
+            flash(str(error).rstrip('.'))
 
         except fdb.DatabaseError:
             db.rollback()

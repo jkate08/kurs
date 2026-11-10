@@ -1,4 +1,6 @@
+{# игровое окно создателя #}
 {% if question %}
+<!-- блок страницы -->
 <section class="creator-question">
   <p class="creator-question-progress">Вопрос {{ quiz['QUESTION_NUMBER'] }} из {{ quiz['QUESTION_COUNT'] }}</p>
   <h2>{{ question['QUESTION_TEXT'] }}</h2>
@@ -34,6 +36,7 @@
     <h2>Результат викторины</h2>
     {% if rating_pending %}<p class="pending-note">Рейтинг предварительный до проверки всех открытых ответов.</p>{% endif %}
     <div class="rating-scroll">
+<!-- таблица результатов -->
       <table class="rating-table">
         <thead><tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Время, с</th></tr></thead>
         <tbody>

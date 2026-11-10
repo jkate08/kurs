@@ -1,3 +1,5 @@
+# подключение и действия игрока
+
 import re
 
 import fdb
@@ -10,10 +12,11 @@ from my_quiz.db import get_db
 from my_quiz.game import refresh_game
 from my_quiz.gameplay import save_answer
 from my_quiz.security import check_csrf
+from my_quiz.presence import has_left, update_player, leave_player
 
 bp = Blueprint('participant', __name__, url_prefix='/play')
 
-# находит участника по сессии и получает состояние его викторины
+# находит игрока по сессии
 def _current_player(cursor):
     player_id = session.get('player_id')
 
@@ -35,6 +38,10 @@ def _current_player(cursor):
         session.pop('player_id', None)
         return None
 
+    if has_left(player_id):
+        session.pop('player_id', None)
+        return None
+
     player = dict(row.items())
 
     cursor.execute(
@@ -45,13 +52,17 @@ def _current_player(cursor):
 
     refresh_game(quiz)
 
+    if not update_player(player_id):
+        session.pop('player_id', None)
+        return None
+
     player['STATUS'] = quiz['STATUS']
     player['SECONDS_LEFT'] = quiz.get('SECONDS_LEFT')
     player['QUIZ'] = quiz
 
     return player
 
-# отменяет неподтверждённые изменения при ошибке
+# отменяет изменения при ошибке
 def _rollback(db):
     if db is not None:
         try:
@@ -61,7 +72,7 @@ def _rollback(db):
                 'Не удалось откатить транзакцию участника'
             )
 
-# показывает форму подключения с введёнными данными и ошибками
+# показывает форму подключения
 def join_page(pin, player_name, errors, status=200):
     return render_template(
         'participant/join.html',
@@ -70,7 +81,7 @@ def join_page(pin, player_name, errors, status=200):
         errors=errors,
     ), status
 
-# подключает игрока по коду и никнейму или восстанавливает вход
+# подключает игрока к викторине
 @bp.route('/join', methods=['GET', 'POST'])
 def join():
     pin = request.args.get('pin', '').strip()
@@ -155,6 +166,7 @@ ID''',
                 )
 
             player_id = int(row['ID'])
+            update_player(player_id)
             db.commit()
 
             session['player_id'] = player_id
@@ -198,7 +210,7 @@ ID''',
 
     return join_page(pin, player_name, errors)
 
-# открывает игровую страницу подключённого участника
+# открывает экран игрока
 @bp.route('/wait')
 def waiting():
     if session.get('player_id') is None:
@@ -228,7 +240,7 @@ def waiting():
 
     if player is None:
         flash(
-            'Подключение участника не найдено. Введите PIN ещё раз.',
+            'Подключение участника не найдено. Введите PIN ещё раз',
             'error',
         )
         return redirect(url_for('home'))
@@ -239,14 +251,18 @@ def waiting():
         error=None,
     )
 
-# возвращает на главную, сохраняя участника для повторного входа
+# возвращает игрока на главную
 @bp.route('/leave', methods=['POST'])
 def leave():
     check_csrf()
+    player = _current_player(get_db().cursor())
+    if player is not None:
+        leave_player(player['ID'])
+    session.pop('player_id', None)
 
     return redirect(url_for('home'))
 
-# принимает ответ из формы и передаёт его на проверку и сохранение
+# принимает ответ игрока
 @bp.route('/answer', methods=['POST'])
 def answer():
     check_csrf()

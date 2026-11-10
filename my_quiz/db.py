@@ -1,7 +1,9 @@
+# подключение к базе данных
+
 import fdb
 from flask import current_app, g
 
-# открывает соединение с базой или возвращает уже открытое
+# открывает соединение с базой
 def get_db():
     if 'db' not in g:
         g.db = fdb.connect(
@@ -14,7 +16,7 @@ def get_db():
 
     return g.db
 
-# сохраняет изменения после запроса или отменяет их при ошибке
+# сохраняет изменения или отменяет их
 def finish_transaction(response):
     db = g.get('db')
 
@@ -26,14 +28,14 @@ def finish_transaction(response):
 
     return response
 
-# закрывает соединение с базой после завершения запроса
+# закрывает соединение с базой
 def close_db(error=None):
     db = g.pop('db', None)
 
     if db is not None:
         db.close()
 
-# подключает обработчики сохранения и закрытия базы к приложению
+# подключает обработчики базы
 def init_app(app):
     app.after_request(finish_transaction)
     app.teardown_appcontext(close_db)

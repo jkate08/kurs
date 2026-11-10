@@ -1,3 +1,4 @@
+{# окно входа создателя #}
 {% extends 'quiz_base.html' %}
 
 {% block title %}Вход создателя{% endblock %}
@@ -12,7 +13,8 @@
 
 {% block content %}
 <style>
-  /* оформление страницы */
+  
+  /* фон страницы */
   body {
     max-width: none;
     min-height: 100vh;
@@ -29,6 +31,7 @@
     font-family: Arial, sans-serif;
   }
 
+  /* верхняя панель */
   nav {
     display: flex;
     justify-content: center;
@@ -41,6 +44,7 @@
     background: #57a8c07a;
   }
 
+  /* верхняя панель */
   nav .home-button,
   nav .register-button {
     display: inline-flex;
@@ -58,23 +62,28 @@
     text-decoration: none;
   }
 
+  /* верхняя панель */
   nav .home-button {
     border-color: white;
     background: transparent;
   }
 
+  /* верхняя панель */
   nav .home-button:hover {
     border-color: #60bf54;
   }
 
+  /* верхняя панель */
   nav .register-button {
     background: #60bf54;
   }
 
+  /* верхняя панель */
   nav .register-button:hover {
     background: #50aa45;
   }
 
+  /* окно страницы */
   main {
     margin: 0;
     padding: 80px 20px 60px;
@@ -83,6 +92,7 @@
     text-align: center;
   }
 
+  /* окно страницы */
   .login-window {
     width: 100%;
     max-width: 500px;
@@ -93,6 +103,7 @@
     background: #111111;
   }
 
+  /* заголовки */
   .login-title {
     margin: 0 0 35px;
     color: #f3f0fc;
@@ -101,14 +112,17 @@
     line-height: 1.3;
   }
 
+  /* поля формы */
   .login-field {
     margin: 0;
   }
 
+  /* поля формы */
   .login-field + .login-field {
     margin-top: 30px;
   }
 
+  /* поля формы */
   .login-window label {
     display: block;
     margin: 0 0 16px;
@@ -119,6 +133,7 @@
     text-align: center;
   }
 
+  /* кнопки управления */
   .login-window input:not([type=hidden]),
   .login-window button {
     display: block;
@@ -134,6 +149,7 @@
     font-size: 16px;
   }
 
+  /* поля формы */
   .login-window input:not([type=hidden]) {
     border: 1px solid #454254;
     background: #262938;
@@ -142,12 +158,14 @@
     caret-color: #f3f0fc;
   }
 
+  /* поля формы */
   .login-window input:not([type=hidden]):focus {
     border-color: #454254;
     outline: none;
     box-shadow: none;
   }
 
+  /* кнопки управления */
   .login-window button {
     margin: 50px auto 0;
     border: none;
@@ -157,10 +175,12 @@
     cursor: pointer;
   }
 
+  /* кнопки управления */
   .login-window button:hover {
     background: #50aa45;
   }
 
+  /* оформление элементов страницы */
   .auth-links {
     margin: 28px 0 0;
     color: #f3f0fc;
@@ -168,20 +188,24 @@
     text-align: center;
   }
 
+  /* оформление элементов страницы */
   .auth-links a {
     color: #60bf54;
   }
 
+  /* оформление элементов страницы */
   .auth-links a:hover {
     color: #83d779;
   }
 
+  /* верхняя панель */
   nav a:focus-visible,
   .login-window button:focus-visible {
     outline: 2px solid white;
     outline-offset: 4px;
   }
 
+  /* уведомления и ошибки */
   .notice {
     max-width: 500px;
     margin: 20px auto 0;
@@ -190,26 +214,31 @@
     text-align: center;
   }
 
+  /* оформление на небольшом экране */
   @media (max-width: 480px) {
     nav {
       gap: 10px;
       padding: 12px;
     }
 
+    /* верхняя панель */
     nav .home-button,
     nav .register-button {
       padding: 0 16px;
       font-size: 14px;
     }
 
+    /* окно страницы */
     main {
       padding: 45px 16px;
     }
 
+    /* окно страницы */
     .login-window {
       padding: 40px 24px;
     }
 
+    /* поля формы */
     .login-window label {
       font-size: 20px;
     }
@@ -217,9 +246,11 @@
 </style>
 
 <!-- форма входа -->
+<!-- блок страницы -->
 <section class="login-window">
   <h1 class="login-title">Вход</h1>
 
+  <!-- форма входа создателя -->
   <form method="post"
 
 

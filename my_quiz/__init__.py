@@ -1,8 +1,10 @@
+# настройка приложения
+
 import os
 
 from flask import Flask, render_template
 
-# создаёт приложение, загружает настройки и подключает разделы
+# создаёт приложение и подключает разделы
 def create_app(test_config=None):
     app = Flask(
         __name__,
@@ -25,7 +27,7 @@ def create_app(test_config=None):
             'Задайте SECRET_KEY в конфигурации приложения.'
         )
 
-    # показывает статус викторины
+    # переводит состояние игры
     @app.template_filter('status_ru')
     def status_ru(value):
         statuses = {
@@ -44,12 +46,12 @@ def create_app(test_config=None):
 
     from .security import csrf_token
 
-    # делает токен защиты доступным в html-шаблонах
+    # передаёт токен в шаблоны
     @app.context_processor
     def template_helpers():
         return {'csrf_token': csrf_token}
 
-    # открывает главную страницу подключения к игре
+    # открывает главную страницу
     @app.route('/')
     def home():
         return render_template(
@@ -59,7 +61,7 @@ def create_app(test_config=None):
             errors={},
         )
 
-    # показывает ошибку при загрузке слишком большого файла
+    # сообщает о большом файле
     @app.errorhandler(413)
     def too_large(error):
         message = (
@@ -85,5 +87,9 @@ def create_app(test_config=None):
     app.register_blueprint(timer.bp)
     app.register_blueprint(questions.bp)
     app.register_blueprint(statistics.bp)
+
+    from . import scheduler
+
+    scheduler.init_app(app)
 
     return app
