@@ -252,6 +252,12 @@ def player_data(player):
                 rating_pending = True
                 break
 
+        data['xp'] = None
+        if player.get('ACCOUNT_ID') is not None:
+            cursor.execute('SELECT XP FROM QUIZ_HISTORY WHERE PLAYER_ID=?', (player['ID'],))
+            reward = cursor.fetchone()
+            data['xp'] = reward[0] if reward else 0
+
         visible_players = None
         if quiz['SHOW_LEADERBOARD']:
             visible_players = players

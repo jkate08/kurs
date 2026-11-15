@@ -17,6 +17,7 @@ from flask import (
 
 from my_quiz.auth import login_required
 from my_quiz.db import get_db
+from my_quiz.rewards import save_rewards
 from my_quiz.presence import connected_players
 from my_quiz.game import (
     begin_game, clear_game, clear_players, refresh_game,
@@ -504,6 +505,7 @@ def admission(quiz_id):
             'reveal',
         ):
             status = 'finished'
+            save_rewards(cursor, quiz_id)
 
         elif action == 'reset' and quiz['STATUS'] == 'finished':
             if request.form.get('confirm') != 'yes':

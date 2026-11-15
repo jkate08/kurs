@@ -33,17 +33,6 @@
       background: white;
     }
 
-    /* верхняя панель */
-    nav a {
-      display: inline-block;
-      margin-right: 18px;
-    }
-
-    /* оформление элементов страницы */
-    a {
-      color: #5939af;
-    }
-
     /* блоки формы */
     .logout-form {
       display: inline;
@@ -64,14 +53,6 @@
       max-width: 600px;
       padding: 9px;
       font: inherit;
-    }
-
-    /* кнопки управления */
-    button {
-      margin: 8px 0;
-      padding: 10px 18px;
-      font: inherit;
-      cursor: pointer;
     }
 
     /* поля формы */
@@ -104,7 +85,133 @@
     .quiz-index main {
       text-align: center;
     }
-  </style>
+
+/* войти в игру */
+.position-base-play {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-play {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-play {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* мои викторины */
+.position-base-quizzes {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-quizzes {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-quizzes {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* вход создателя */
+.position-base-login {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-login {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-login {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* регистрация */
+.position-base-register {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-register {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-register {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* выход */
+.position-base-logout {
+  margin: 8px 0;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-logout {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-logout {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+</style>
 </head>
 
 <body data-page="{{ request.endpoint }}" class="{{ 'quiz-index' if request.endpoint == 'quiz.index' else '' }}">
@@ -112,11 +219,11 @@
 <!-- верхняя панель -->
   <nav>
     {% block navigation %}
-      <a href="{{ url_for('home') }}">Войти в игру</a>
+      <a class="position-base-play" href="{{ url_for('home') }}">Войти в игру</a>
 
       {% if g.user %}
         {% if request.endpoint != 'quiz.index' %}
-          <a href="{{ url_for('quiz.index') }}">
+          <a class="position-base-quizzes" href="{{ url_for('quiz.index') }}">
             Мои викторины
           </a>
         {% endif %}
@@ -134,11 +241,11 @@
             name="csrf_token"
             value="{{ csrf_token() }}"
           >
-          <button type="submit">Выход</button>
+          <button class="position-base-logout" type="submit">Выход</button>
         </form>
       {% else %}
-        <a href="{{ url_for('auth.login') }}">Вход создателя</a>
-        <a href="{{ url_for('auth.register') }}">Регистрация</a>
+        <a class="position-base-login" href="{{ url_for('auth.login') }}">Вход создателя</a>
+        <a class="position-base-register" href="{{ url_for('auth.register') }}">Регистрация</a>
       {% endif %}
     {% endblock %}
   </nav>

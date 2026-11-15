@@ -2,7 +2,7 @@
 
 import os
 
-from flask import Flask, render_template
+from flask import Flask, g, render_template
 
 # создаёт приложение и подключает разделы
 def create_app(test_config=None):
@@ -57,7 +57,7 @@ def create_app(test_config=None):
         return render_template(
             'participant/join.html',
             pin='',
-            player_name='',
+            player_name=g.user['FIRST_NAME'] if g.user is not None else '',
             errors={},
         )
 
@@ -77,7 +77,7 @@ def create_app(test_config=None):
     # подключение базы и разделов приложения
     from . import auth, db, participant, questions, quiz, timer
 
-    from . import statistics
+    from . import rewards, statistics
 
     db.init_app(app)
 
@@ -87,6 +87,7 @@ def create_app(test_config=None):
     app.register_blueprint(timer.bp)
     app.register_blueprint(questions.bp)
     app.register_blueprint(statistics.bp)
+    app.register_blueprint(rewards.bp)
 
     from . import scheduler
 

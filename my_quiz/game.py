@@ -8,6 +8,7 @@ from pathlib import Path
 from flask import current_app
 
 from my_quiz.db import get_db
+from my_quiz.rewards import save_rewards
 
 # возвращает путь к времени старта
 def game_path(quiz_id):
@@ -225,3 +226,6 @@ def refresh_game(quiz):
         'UPDATE QUIZZES SET STATUS=? WHERE ID=?',
         (status, quiz['ID']),
     )
+
+    if status == 'finished':
+        save_rewards(cursor, quiz['ID'])

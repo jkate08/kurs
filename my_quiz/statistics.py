@@ -6,6 +6,7 @@ from my_quiz.auth import login_required
 from my_quiz.db import get_db
 from my_quiz.quiz import owned_quiz
 from my_quiz.security import check_csrf
+from my_quiz.rewards import update_reward
 
 bp = Blueprint('statistics', __name__, url_prefix='/quizzes')
 
@@ -14,9 +15,10 @@ bp = Blueprint('statistics', __name__, url_prefix='/quizzes')
 def ranking(cursor, quiz_id):
     cursor.execute(
         '''SELECT P.ID, P.PLAYER_NAME, P.TOTAL_SCORE, P.TOTAL_TIME_MS,
+                  CASE WHEN P.ACCOUNT_ID=Q.CREATOR_ID THEN 1 ELSE 0 END AS IS_HOST,
                   (SELECT COUNT(*) FROM PLAYER_ANSWERS A
                    WHERE A.PLAYER_ID=P.ID AND A.AWARDED_POINTS IS NULL) AS PENDING
-           FROM PLAYERS P WHERE P.QUIZ_ID=?
+           FROM PLAYERS P JOIN QUIZZES Q ON Q.ID=P.QUIZ_ID WHERE P.QUIZ_ID=?
            ORDER BY COALESCE(P.TOTAL_SCORE, 0) DESC,
                     P.TOTAL_TIME_MS ASC NULLS LAST, P.ID''', (quiz_id,),
     )
@@ -109,6 +111,9 @@ def grade_answer(cursor, quiz_id, answer_id, points):
         'UPDATE PLAYERS SET TOTAL_SCORE=COALESCE(TOTAL_SCORE, 0)+? WHERE ID=?',
         (difference, row['PLAYER_ID']),
     )
+
+    # обновляет сохранённый результат после проверки ответа
+    update_reward(cursor, row['PLAYER_ID'], difference)
 
 
 # показывает статистику и принимает оценку

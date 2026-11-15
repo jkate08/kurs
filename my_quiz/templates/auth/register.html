@@ -5,8 +5,8 @@
 
 {% block navigation %}
   <!-- верхняя панель -->
-  <a class="home-button" href="{{ url_for('home') }}">Главная</a>
-  <a class="login-button" href="{{ url_for('auth.login') }}">
+  <a class="home-button position-register-home" href="{{ url_for('home') }}">Главная</a>
+  <a class="login-button position-register-login-nav" href="{{ url_for('auth.login') }}">
     Вход создателя
   </a>
 {% endblock %}
@@ -42,45 +42,6 @@
     padding: 12px 24px;
     border-radius: 0;
     background: #57a8c07a;
-  }
-
-  /* верхняя панель */
-  nav .home-button,
-  nav .login-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 24px;
-    box-sizing: border-box;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  /* верхняя панель */
-  nav .home-button {
-    border-color: white;
-    background: transparent;
-  }
-
-  /* верхняя панель */
-  nav .home-button:hover {
-    border-color: #60bf54;
-  }
-
-  /* верхняя панель */
-  nav .login-button {
-    background: #60bf54;
-  }
-
-  /* верхняя панель */
-  nav .login-button:hover {
-    background: #50aa45;
   }
 
   /* окно страницы */
@@ -134,8 +95,7 @@
   }
 
   /* кнопки управления */
-  .register-window input:not([type=hidden]),
-  .register-window button {
+  .register-window input:not([type=hidden]){
     display: block;
     width: 100%;
     max-width: 330px;
@@ -165,44 +125,12 @@
     box-shadow: none;
   }
 
-  /* кнопки управления */
-  .register-window button {
-    margin: 40px auto 0;
-    border: none;
-    background: #60bf54;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  /* кнопки управления */
-  .register-window button:hover {
-    background: #50aa45;
-  }
-
   /* оформление элементов страницы */
   .auth-links {
     margin: 28px 0 0;
     color: #f3f0fc;
     font-size: 16px;
     text-align: center;
-  }
-
-  /* оформление элементов страницы */
-  .auth-links a {
-    color: #60bf54;
-  }
-
-  /* оформление элементов страницы */
-  .auth-links a:hover {
-    color: #83d779;
-  }
-
-  /* верхняя панель */
-  nav a:focus-visible,
-  .register-window button:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 4px;
   }
 
   /* уведомления и ошибки */
@@ -221,13 +149,6 @@
       padding: 12px;
     }
 
-    /* верхняя панель */
-    nav .home-button,
-    nav .login-button {
-      padding: 0 16px;
-      font-size: 14px;
-    }
-
     /* окно страницы */
     main {
       padding: 35px 16px;
@@ -243,6 +164,153 @@
       font-size: 18px;
     }
   }
+
+/* главная */
+.position-register-home {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-register-home {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-register-home {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  border-color: white;
+  background: transparent;
+}
+@media (max-width: 480px) {
+  .position-register-home {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-register-home:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-register-home:hover {
+  border-color: #60bf54;
+}
+
+/* вход создателя в верхней панели */
+.position-register-login-nav {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-register-login-nav {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-register-login-nav {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #60bf54;
+}
+@media (max-width: 480px) {
+  .position-register-login-nav {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-register-login-nav:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-register-login-nav:hover {
+  background: #50aa45;
+}
+
+/* войти под формой */
+.position-register-login-link {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  color: #60bf54;
+}
+.position-register-login-link:hover {
+  color: #83d779;
+}
+
+/* зарегистрироваться */
+.position-register-submit {
+  font: inherit;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  margin: 40px auto 0;
+  border: none;
+  background: #60bf54;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.position-register-submit:hover {
+  background: #50aa45;
+}
+.position-register-submit:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
 </style>
 
 <!-- форма регистрации -->
@@ -319,12 +387,12 @@ class="register-title">Регистрация</h1>
       >
     </div>
 
-    <button type="submit">Зарегистрироваться</button>
+    <button class="position-register-submit" type="submit">Зарегистрироваться</button>
   </form>
 
   <p class="auth-links">
     Уже есть аккаунт?
-    <a href="{{ url_for('auth.login') }}">Войти</a>
+    <a class="position-register-login-link" href="{{ url_for('auth.login') }}">Войти</a>
   </p>
 </section>
 {% endblock %}

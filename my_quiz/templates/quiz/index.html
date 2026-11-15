@@ -5,7 +5,7 @@
 
 {% block navigation %}
   <!-- верхняя панель -->
-  <a class="play-link" href="{{ url_for('home') }}">
+  <a class="play-link position-quiz-list-play" href="{{ url_for('home') }}">
     Войти в игру
   </a>
 
@@ -21,7 +21,7 @@
       action="{{ url_for('auth.logout') }}"
     >
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Выход</button>
+      <button class="position-quiz-list-logout" type="submit">Выход</button>
     </form>
   </div>
 {% endblock %}
@@ -57,32 +57,6 @@
     background: #57a8c07a;
   }
 
-  /* верхняя панель */
-  nav .play-link,
-  .exit-form button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 24px;
-    box-sizing: border-box;
-    border: 1px solid white;
-    border-radius: 8px;
-    background: transparent;
-    color: white;
-    font-family: Arial, sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  /* верхняя панель */
-  nav .play-link {
-    grid-column: 2;
-  }
-
   /* имя создателя и выход */
   .creator-menu {
     grid-column: 3;
@@ -104,21 +78,6 @@
   .exit-form {
     margin: 0;
     flex-shrink: 0;
-  }
-
-  /* верхняя панель */
-  nav .play-link:hover,
-  .exit-form button:hover {
-    border-color: #60bf54;
-    background: transparent;
-    text-decoration: none;
-  }
-
-  /* верхняя панель */
-  nav .play-link:focus-visible,
-  .exit-form button:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 3px;
   }
 
   /* уведомления и ошибки */
@@ -154,36 +113,6 @@
     gap: 18px;
     margin-top: 28px;
     text-align: left;
-  }
-
-  /* окно страницы */
-  main .quiz-card {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    min-width: 0;
-    padding: 24px;
-    border: 1px solid #e5dff2;
-    border-radius: 12px;
-    background: #f8f6fc;
-    color: #30253f;
-    text-decoration: none;
-    box-shadow: 0 3px 10px rgba(66, 45, 100, 0.04);
-    transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
-  }
-
-  /* окно страницы */
-  main .quiz-card:hover {
-    border-color: #a78bc9;
-    background: #f0eaf8;
-    box-shadow: 0 5px 16px rgba(66, 45, 100, 0.1);
-    text-decoration: none;
-  }
-
-  /* окно страницы */
-  main .quiz-card:focus-visible {
-    outline: 3px solid #896bb0;
-    outline-offset: 3px;
   }
 
   /* заголовки */
@@ -247,42 +176,6 @@
     color: #71697d;
   }
 
-  /* оформление элементов страницы */
-  .create-area {
-    margin-top: 35px;
-    text-align: center;
-  }
-
-  /* кнопки управления */
-  .create-area button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    padding: 10px 24px;
-    box-sizing: border-box;
-    border: 1px solid #60bf54;
-    border-radius: 8px;
-    background: #60bf54;
-    color: white;
-    font-family: Arial, sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  /* кнопки управления */
-  .create-area button:hover {
-    border-color: #50aa45;
-    background: #50aa45;
-  }
-
-  /* кнопки управления */
-  .create-area button:focus-visible {
-    outline: 2px solid #896bb0;
-    outline-offset: 3px;
-  }
 
   /* оформление на небольшом экране */
   @media (max-width: 600px) {
@@ -292,23 +185,10 @@
       padding: 12px 16px;
     }
 
-    /* верхняя панель */
-    nav .play-link {
-      grid-column: 1;
-      justify-self: center;
-    }
-
     /* имя создателя и выход */
     .creator-menu {
       grid-column: 1;
       justify-self: end;
-    }
-
-    /* верхняя панель */
-    nav .play-link,
-    .exit-form button {
-      padding: 0 16px;
-      font-size: 14px;
     }
 
     /* оформление элементов страницы */
@@ -322,15 +202,223 @@
       padding: 24px 16px;
     }
   }
+
+/* войти в игру */
+.position-quiz-list-play {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-quiz-list-play {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-quiz-list-play {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  grid-column: 2;
+}
+@media (max-width: 600px) {
+  .position-quiz-list-play {
+    grid-column: 1;
+    justify-self: center;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-quiz-list-play:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+.position-quiz-list-play:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* мои прохождения */
+.position-quiz-list-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 24px;
+  box-sizing: border-box;
+  border: 1px solid #60bf54;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: white;
+  color: #34842b;
+  text-decoration: none;
+  position: relative;
+  left: 0;
+  top: 0;
+}
+.position-quiz-list-profile:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-quiz-list-profile:hover {
+  background: #edf8eb;
+  text-decoration: none;
+}
+
+/* открыть карточку викторины */
+.position-quiz-list-card {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e5dff2;
+  border-radius: 12px;
+  background: #f8f6fc;
+  color: #30253f;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(66, 45, 100, 0.04);
+  transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.position-quiz-list-card:hover {
+  border-color: #a78bc9;
+  background: #f0eaf8;
+  box-shadow: 0 5px 16px rgba(66, 45, 100, 0.1);
+  text-decoration: none;
+}
+.position-quiz-list-card:focus-visible {
+  outline: 3px solid #896bb0;
+  outline-offset: 3px;
+}
+
+/* выход */
+.position-quiz-list-logout {
+  margin: 8px 0;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-quiz-list-logout {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-quiz-list-logout {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .position-quiz-list-logout {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-quiz-list-logout:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+.position-quiz-list-logout:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* создать викторину */
+.position-quiz-list-create {
+  font: inherit;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 24px;
+  box-sizing: border-box;
+  border: 1px solid #60bf54;
+  border-radius: 8px;
+  background: #60bf54;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  margin: 35px auto 0;
+}
+.position-quiz-list-create:hover {
+  border-color: #50aa45;
+  background: #50aa45;
+}
+.position-quiz-list-create:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
 </style>
 
 <!-- список викторин -->
 <h1>Мои викторины</h1>
+<p><a class="profile-link position-quiz-list-profile" href="{{ url_for('rewards.profile') }}">Мои прохождения</a></p>
 
 <div class="quiz-list">
   {% for quiz in quizzes %}
     <a
-      class="quiz-card"
+      class="quiz-card position-quiz-list-card"
       href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}"
     >
       <h2>{{ quiz['TITLE'] }}</h2>
@@ -346,9 +434,7 @@
   {% endfor %}
 </div>
 
-<div class="create-area">
-  <form method="get" action="{{ url_for('quiz.create') }}">
-    <button type="submit">Создать викторину</button>
-  </form>
-</div>
+<form method="get" action="{{ url_for('quiz.create') }}">
+  <button class="position-quiz-list-create" type="submit">Создать викторину</button>
+</form>
 {% endblock %}

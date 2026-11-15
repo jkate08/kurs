@@ -5,11 +5,11 @@
 
 {% block navigation %}
   <!-- верхняя панель -->
-  <a class="quizzes-link" href="{{ url_for('quiz.index') }}">
+  <a class="quizzes-link position-editor-quizzes" href="{{ url_for('quiz.index') }}">
     Мои викторины
   </a>
 
-  <a class="play-link" href="{{ url_for('home') }}">
+  <a class="play-link position-editor-play" href="{{ url_for('home') }}">
     Войти в игру
   </a>
 
@@ -19,7 +19,7 @@
     <!-- кнопка выхода создателя -->
     <form method="post" action="{{ url_for('auth.logout') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Выход</button>
+      <button class="position-editor-logout" type="submit">Выход</button>
     </form>
   </div>
 {% endblock %}
@@ -52,41 +52,6 @@
     padding: 12px 24px;
     border-radius: 0;
     background: #57a8c07a;
-  }
-
-  /* имя создателя и выход */
-  nav a,
-  .creator-menu button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 20px;
-    box-sizing: border-box;
-    border: 1px solid white;
-    border-radius: 8px;
-    background: transparent;
-    color: white;
-    font: 600 16px Arial, sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  /* имя создателя и выход */
-  nav a:hover,
-  .creator-menu button:hover {
-    border-color: #60bf54;
-  }
-
-  /* верхняя панель */
-  nav .quizzes-link {
-    justify-self: start;
-  }
-
-  /* верхняя панель */
-  nav .play-link {
-    grid-column: 2;
   }
 
   /* имя создателя и выход */
@@ -137,33 +102,8 @@
     text-align: center;
   }
 
-  /* оформление элементов страницы */
-  .editor-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-    margin: 24px 0;
-  }
 
-  /* блоки формы */
-  .editor-toolbar form {
-    margin: 0;
-  }
 
-  /* оформление элементов страницы */
-  .editor-toolbar .editor-link {
-    margin-left: auto;
-  }
-
-  /* вопросы и варианты ответов */
-  .question-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-    margin: 24px 0;
-  }
 
   /* вопросы и варианты ответов */
   .question-form {
@@ -246,40 +186,7 @@
     align-items: center;
     gap:
 
-
 10px;
-  }
-
-  /* кнопки управления */
-  main button,
-  .editor-link {
-    display: inline-block;
-    padding: 10px 18px;
-    border: 1px solid #896bb0;
-    border-radius: 8px;
-    background: white;
-    color: #5939af;
-    font: inherit;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  /* кнопки управления */
-  main .green-button {
-    border-color: #60bf54;
-    background: #60bf54;
-    color: white;
-  }
-
-  /* кнопки управления */
-  main .green-button:hover {
-    background: #50aa45;
-  }
-
-  /* кнопки управления */
-  main .delete-button {
-    border-color: #b54a5b;
-    color: #9c3041;
   }
 
   /* оформление элементов страницы */
@@ -299,13 +206,6 @@
       grid-template-columns: 1fr;
       gap: 12px;
       padding: 12px 16px;
-    }
-
-    /* верхняя панель */
-    nav .quizzes-link,
-    nav .play-link {
-      grid-column: 1;
-      justify-self: center;
     }
 
     /* имя создателя и выход */
@@ -350,8 +250,311 @@
     accent-color: #896bb0;
     cursor: pointer;
   }
-/* кнопки добавления варианта и вопроса */
-.add-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; }
+
+/* мои викторины */
+.position-editor-quizzes {
+  margin-right: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 20px;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-editor-quizzes {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-editor-quizzes {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  justify-self: start;
+}
+@media (max-width: 750px) {
+  .position-editor-quizzes {
+    grid-column: 1;
+    justify-self: center;
+  }
+}
+.position-editor-quizzes:hover {
+  border-color: #60bf54;
+}
+
+/* войти в игру */
+.position-editor-play {
+  margin-right: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 20px;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-editor-play {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-editor-play {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  grid-column: 2;
+}
+@media (max-width: 750px) {
+  .position-editor-play {
+    grid-column: 1;
+    justify-self: center;
+  }
+}
+.position-editor-play:hover {
+  border-color: #60bf54;
+}
+
+/* к викторине */
+.position-editor-back {
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: white;
+  color: #5939af;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  margin-left: auto;
+  display: table;
+  margin: 24px 0 24px auto;
+}
+
+/* выход */
+.position-editor-logout {
+  margin: 8px 0;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-editor-logout {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-editor-logout {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 20px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.position-editor-logout:hover {
+  border-color: #60bf54;
+}
+
+/* переместить вариант выше */
+.position-editor-answer-up {
+  margin: 8px 0;
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: white;
+  color: #5939af;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* переместить вариант ниже */
+.position-editor-answer-down {
+  margin: 8px 0;
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: white;
+  color: #5939af;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* убрать вариант */
+.position-editor-answer-remove {
+  margin: 8px 0;
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  border-color: #b54a5b;
+  color: #9c3041;
+}
+
+/* добавить вариант */
+.position-editor-answer-add {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: white;
+  color: #5939af;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  margin: 24px 12px 8px 0;
+  vertical-align: middle;
+}
+
+/* добавить вопрос */
+.position-editor-question-add {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  border-color: #60bf54;
+  background: #60bf54;
+  color: white;
+  margin: 24px 0 8px;
+  vertical-align: middle;
+}
+.position-editor-question-add:hover {
+  background: #50aa45;
+}
+
+/* сохранить вопрос */
+.position-editor-question-save {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  border-color: #60bf54;
+  background: #60bf54;
+  color: white;
+  margin: 24px 12px 24px 0;
+  vertical-align: middle;
+}
+.position-editor-question-save:hover {
+  background: #50aa45;
+}
+
+/* удалить вопрос */
+.position-editor-question-delete {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  border-color: #b54a5b;
+  color: #9c3041;
+  margin: 24px 0;
+  vertical-align: middle;
+}
+
+/* добавить первый вопрос */
+.position-editor-first-question {
+  margin: 8px 0;
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  border-color: #60bf54;
+  background: #60bf54;
+  color: white;
+}
+.position-editor-first-question:hover {
+  background: #50aa45;
+}
 </style>
 
 <!-- редактор вопросов -->
@@ -359,14 +562,12 @@
 
 <p class="quiz-title">{{ quiz['TITLE'] }}</p>
 
-<div class="editor-toolbar">
-  <a
-    class="editor-link"
-    href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}"
-  >
-    К викторине
-  </a>
-</div>
+<a
+  class="editor-link position-editor-back"
+  href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}"
+>
+  К викторине
+</a>
 
 {% if not editable %}
   <p class="notice">
@@ -485,19 +686,19 @@
                 <div>
                   <button
                     type="button"
-                    class="move-up"
+                    class="move-up position-editor-answer-up"
                     aria-label="Переместить вариант выше"
                   >↑</button>
 
                   <button
                     type="button"
-                    class="move-down"
+                    class="move-down position-editor-answer-down"
                     aria-label="Переместить вариант ниже"
                   >↓</button>
 
                   <button
                     type="button"
-                    class="remove-answer delete-button"
+                    class="remove-answer delete-button position-editor-answer-remove"
                   >
                     Убрать вариант
                   </button>
@@ -539,41 +740,37 @@
       </div>
 
       <!-- кнопки добавления варианта и вопроса -->
-      <div class="add-buttons">
-        <button type="button" class="add-answer">
-          Добавить вариант
-        </button>
-        <button class="green-button" type="submit" form="add-question-form" name="action" value="add" formnovalidate>
-          Добавить вопрос
-        </button>
-      </div>
+      <button type="button" class="add-answer position-editor-answer-add">
+        Добавить вариант
+      </button>
+      <button class="green-button position-editor-question-add" type="submit" form="add-question-form" name="action" value="add" formnovalidate>
+        Добавить вопрос
+      </button>
 
       <p class="editor-help">
         Открытый ответ оценивается вручную.
         Голосование не даёт очков.
       </p>
 
-      <div class="question-actions">
-        <button class="green-button" name="action" value="save">
-          Сохранить вопрос
-        </button>
+      <button class="green-button position-editor-question-save" name="action" value="save">
+        Сохранить вопрос
+      </button>
 
-        <button
-          class="delete-button"
-          name="action"
-          value="delete"
-          formnovalidate
-          onclick="return confirm('Удалить вопрос и его варианты?')"
-        >
-          Удалить вопрос
-        </button>
-      </div>
+      <button
+        class="delete-button position-editor-question-delete"
+        name="action"
+        value="delete"
+        formnovalidate
+        onclick="return confirm('Удалить вопрос и его варианты?')"
+      >
+        Удалить вопрос
+      </button>
     </fieldset>
   </form>
 {% else %}
   <p>Вопросов пока нет.</p>
   {% if editable %}
-    <button class="green-button" type="submit" form="add-question-form" name="action" value="add">
+    <button class="green-button position-editor-first-question" type="submit" form="add-question-form" name="action" value="add">
       Добавить вопрос
     </button>
   {% endif %}
@@ -595,19 +792,19 @@
       <div>
         <button
           type="button"
-          class="move-up"
+          class="move-up position-editor-answer-up"
           aria-label="Переместить вариант выше"
         >↑</button>
 
         <button
           type="button"
-          class="move-down"
+          class="move-down position-editor-answer-down"
           aria-label="Переместить вариант ниже"
         >↓</button>
 
         <button
           type="button"
-          class="remove-answer delete-button"
+          class="remove-answer delete-button position-editor-answer-remove"
         >
           Убрать вариант
         </button>

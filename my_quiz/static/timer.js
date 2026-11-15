@@ -49,6 +49,9 @@ function showControls(status) {
             .includes(status);
 
         element.hidden = !visible;
+        if (element.tagName === 'BUTTON') {
+            element.disabled = !visible;
+        }
 
         for (const input of element.querySelectorAll('button, input')) {
             input.disabled = !visible;

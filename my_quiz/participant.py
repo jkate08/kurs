@@ -4,7 +4,7 @@ import re
 
 import fdb
 from flask import (
-    Blueprint, current_app, flash, jsonify, redirect,
+    Blueprint, current_app, flash, g, jsonify, redirect,
     render_template, request, session, url_for,
 )
 
@@ -12,7 +12,7 @@ from my_quiz.db import get_db
 from my_quiz.game import refresh_game
 from my_quiz.gameplay import save_answer
 from my_quiz.security import check_csrf
-from my_quiz.presence import has_left, update_player, leave_player
+from my_quiz.presence import has_left, update_player, leave_player, resume_player
 
 bp = Blueprint('participant', __name__, url_prefix='/play')
 
@@ -26,7 +26,7 @@ def _current_player(cursor):
 
     cursor.execute(
         '''SELECT P.ID, P.QUIZ_ID, P.PLAYER_NAME,
-                  Q.TITLE, Q.PIN_CODE, Q.STATUS
+                  P.ACCOUNT_ID, Q.TITLE, Q.PIN_CODE, Q.STATUS
            FROM PLAYERS P
            JOIN QUIZZES Q ON Q.ID=P.QUIZ_ID
            WHERE P.ID=?''',
@@ -38,7 +38,8 @@ def _current_player(cursor):
         session.pop('player_id', None)
         return None
 
-    if has_left(player_id):
+    account_id = g.user['ID'] if getattr(g, 'user', None) else None
+    if row['ACCOUNT_ID'] != account_id or has_left(player_id):
         session.pop('player_id', None)
         return None
 
@@ -85,7 +86,7 @@ def join_page(pin, player_name, errors, status=200):
 @bp.route('/join', methods=['GET', 'POST'])
 def join():
     pin = request.args.get('pin', '').strip()
-    player_name = ''
+    player_name = g.user['FIRST_NAME'] if g.user is not None else ''
     errors = {}
     db = None
 
@@ -95,6 +96,9 @@ def join():
         # проверка кода и никнейма
         pin = request.form.get('pin', pin).strip()
         player_name = request.form.get('player_name', '').strip()
+        account_id = None
+        if g.user is not None:
+            account_id = g.user['ID']
 
         if re.fullmatch(r'[0-9]{1,10}', pin) is None:
             errors['pin'] = (
@@ -134,8 +138,28 @@ def join():
 
             # возвращение уже подключённого участника
             if player is not None and player['QUIZ_ID'] == quiz['ID']:
+                if quiz['STATUS'] == 'waiting':
+                    cursor.execute('UPDATE PLAYERS SET PLAYER_NAME=? WHERE ID=?',
+                                   (player_name, player['ID']))
                 db.commit()
                 return redirect(url_for('participant.waiting'))
+
+            # восстанавливает прежнее участие из того же аккаунта
+            if account_id is not None:
+                cursor.execute(
+                    'SELECT ID FROM PLAYERS WHERE QUIZ_ID=? AND ACCOUNT_ID=?',
+                    (quiz['ID'], account_id),
+                )
+                previous = cursor.fetchone()
+                if previous is not None:
+                    player_id = int(previous[0])
+                    if quiz['STATUS'] == 'waiting':
+                        cursor.execute('UPDATE PLAYERS SET PLAYER_NAME=? WHERE ID=?',
+                                       (player_name, player_id))
+                    resume_player(player_id)
+                    db.commit()
+                    session['player_id'] = player_id
+                    return redirect(url_for('participant.waiting'))
 
             if quiz['STATUS'] != 'waiting':
                 errors['pin'] = (
@@ -150,13 +174,13 @@ def join():
             cursor.execute(
                 '''INSERT INTO PLAYERS
                    (QUIZ_ID, PLAYER_NAME, JOINED_AT,
-                    TOTAL_SCORE, TOTAL_TIME_MS)
-                   VALUES (?, ?, CURRENT_TIMESTAMP, 0, 0)
+                    TOTAL_SCORE, TOTAL_TIME_MS, ACCOUNT_ID)
+                   VALUES (?, ?, CURRENT_TIMESTAMP, 0, 0, ?)
                    RETURNING
 
 
 ID''',
-                (quiz['ID'], player_name),
+                (quiz['ID'], player_name, account_id),
             )
             row = cursor.fetchonemap()
 
@@ -192,7 +216,7 @@ ID''',
             db.commit()
 
             if player is not None and (
-                not pin or pin == str(player['PIN_CODE']).strip()
+                not pin
             ):
                 return redirect(url_for('participant.waiting'))
 

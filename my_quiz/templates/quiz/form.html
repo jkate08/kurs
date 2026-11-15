@@ -5,11 +5,11 @@
 
 {% block navigation %}
   <!-- верхняя панель -->
-  <a class="quizzes-link" href="{{ url_for('quiz.index') }}">
+  <a class="quizzes-link position-quiz-form-quizzes" href="{{ url_for('quiz.index') }}">
     Мои викторины
   </a>
 
-  <a class="play-link" href="{{ url_for('home') }}">
+  <a class="play-link position-quiz-form-play" href="{{ url_for('home') }}">
     Войти в игру
   </a>
 
@@ -25,7 +25,7 @@
       action="{{ url_for('auth.logout') }}"
     >
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit">Выход</button>
+      <button class="position-quiz-form-logout" type="submit">Выход</button>
     </form>
   </div>
 {% endblock %}
@@ -61,37 +61,6 @@
     background: #57a8c07a;
   }
 
-  /* верхняя панель */
-  nav .quizzes-link,
-  nav .play-link,
-  .exit-form button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 24px;
-    box-sizing: border-box;
-    border: 1px solid white;
-    border-radius: 8px;
-    background: transparent;
-    color: white;
-    font: 600 16px Arial, sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  /* верхняя панель */
-  nav .quizzes-link {
-    grid-column: 1;
-    justify-self: start;
-  }
-
-  /* верхняя панель */
-  nav .play-link {
-    grid-column: 2;
-  }
-
   /* имя создателя и выход */
   .creator-menu {
     grid-column: 3;
@@ -113,22 +82,6 @@
   .exit-form {
     margin: 0;
     flex-shrink: 0;
-  }
-
-  /* верхняя панель */
-  nav .quizzes-link:hover,
-  nav .play-link:hover,
-  .exit-form button:hover {
-    border-color: #60bf54;
-    background: transparent;
-    text-decoration: none;
-  }
-
-  /* верхняя панель */
-  nav a:focus-visible,
-  .exit-form button:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 3px;
   }
 
   /* уведомления и ошибки */
@@ -217,24 +170,11 @@
     resize: vertical;
   }
 
-  /* кнопки управления */
-  .settings-form input[type=file]::file-selector-button {
-    margin-right: 12px;
-    padding: 9px 14px;
-    border: 1px solid #896bb0;
-    border-radius: 8px;
-    background: white;
-    color: #5939af;
-    font: inherit;
-    cursor: pointer;
-  }
-
   /* оформление элементов страницы */
   .settings-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
-
 
 }
 
@@ -263,65 +203,6 @@
     accent-color: #60bf54;
   }
 
-  /* кнопки управления */
-  .form-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 30px;
-  }
-
-  /* кнопки управления */
-  .save-button,
-  .cancel-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    padding: 10px 24px;
-    box-sizing: border-box;
-    border: 1px solid;
-    border-radius: 8px;
-    font: 600 16px Arial, sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  /* кнопки управления */
-  .cancel-button {
-    border-color: #896bb0;
-    background: transparent;
-    color: #5939af;
-  }
-
-  /* кнопки управления */
-  .cancel-button:hover {
-    background: #f2edf8;
-  }
-
-  /* кнопки управления */
-  .save-button {
-    margin-left: auto;
-    border-color: #60bf54;
-    background: #60bf54;
-    color: white;
-  }
-
-  /* кнопки управления */
-  .save-button:hover {
-    border-color: #50aa45;
-    background: #50aa45;
-  }
-
-  /* кнопки управления */
-  .save-button:focus-visible,
-  .cancel-button:focus-visible {
-    outline: 2px solid #896bb0;
-    outline-offset: 3px;
-  }
 
   /* оформление на небольшом экране */
   @media (max-width: 700px) {
@@ -331,25 +212,10 @@
       padding: 12px 16px;
     }
 
-    /* верхняя панель */
-    nav .quizzes-link,
-    nav .play-link {
-      grid-column: 1;
-      justify-self: center;
-    }
-
     /* имя создателя и выход */
     .creator-menu {
       grid-column: 1;
       justify-self: end;
-    }
-
-    /* верхняя панель */
-    nav .quizzes-link,
-    nav .play-link,
-    .exit-form button {
-      padding: 0 16px;
-      font-size: 14px;
     }
 
     /* окно страницы */
@@ -369,6 +235,252 @@
       gap: 0;
     }
   }
+
+/* мои викторины */
+.position-quiz-form-quizzes {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-quiz-form-quizzes {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-quiz-form-quizzes {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  grid-column: 1;
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .position-quiz-form-quizzes {
+    grid-column: 1;
+    justify-self: center;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-quiz-form-quizzes:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.position-quiz-form-quizzes:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+
+/* войти в игру */
+.position-quiz-form-play {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-quiz-form-play {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-quiz-form-play {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  grid-column: 2;
+}
+@media (max-width: 700px) {
+  .position-quiz-form-play {
+    grid-column: 1;
+    justify-self: center;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-quiz-form-play:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.position-quiz-form-play:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+
+/* отмена */
+.position-quiz-form-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 24px;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 8px;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  border-color: #896bb0;
+  background: transparent;
+  color: #5939af;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  margin: 30px 12px 0 0;
+  vertical-align: middle;
+}
+.position-quiz-form-cancel:hover {
+  background: #f2edf8;
+}
+.position-quiz-form-cancel:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+
+/* выход */
+.position-quiz-form-logout {
+  margin: 8px 0;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-quiz-form-logout {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-quiz-form-logout {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .position-quiz-form-logout {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-quiz-form-logout:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+.position-quiz-form-logout:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* сохранить викторину */
+.position-quiz-form-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 24px;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 8px;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  margin-left: auto;
+  border-color: #60bf54;
+  background: #60bf54;
+  color: white;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  margin: 30px 0 0;
+  float: right;
+}
+.position-quiz-form-save:hover {
+  border-color: #50aa45;
+  background: #50aa45;
+}
+.position-quiz-form-save:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+
+/* выбрать обложку */
+.position-quiz-form-cover::file-selector-button {
+  margin-right: 12px;
+  padding: 9px 14px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: white;
+  color: #5939af;
+  font: inherit;
+  cursor: pointer;
+}
+/* форма настроек */
+.quiz-settings-layout { display: flow-root; }
 </style>
 
 <!-- значения формы -->
@@ -387,7 +499,7 @@
 </h1>
 
 <!-- форма настройки викторины -->
-<form class="settings-form" method="post" enctype="multipart/form-data">
+<form class="settings-form quiz-settings-layout" method="post" enctype="multipart/form-data">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
 <!-- блок страницы -->
@@ -419,7 +531,7 @@
 
     <label>
       Обложка PNG/JPEG, до 5 МБ
-      <input type="file" name="cover" accept="image/png,image/jpeg">
+      <input class="position-quiz-form-cover" type="file" name="cover" accept="image/png,image/jpeg">
     </label>
 
     <div class="cover-preview" style="text-align: center; margin: 20px 0;">
@@ -575,18 +687,16 @@
     </label>
   </section>
 
-  <div class="form-actions">
-    <a
-      class="cancel-button"
-      href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) if quiz else url_for('quiz.index') }}"
-    >
-      Отмена
-    </a>
+  <a
+    class="cancel-button position-quiz-form-cancel"
+    href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) if quiz else url_for('quiz.index') }}"
+  >
+    Отмена
+  </a>
 
-    <button class="save-button" type="submit">
-      {{ 'Сохранить изменения' if quiz else 'Создать викторину' }}
-    </button>
-  </div>
+  <button class="save-button position-quiz-form-save" type="submit">
+    {{ 'Сохранить изменения' if quiz else 'Создать викторину' }}
+  </button>
 </form>
 <script>
 

@@ -7,6 +7,10 @@
     <div><strong>{{ data['total_score'] }}</strong><span>очков</span></div>
     <div><strong>{{ data['total_time_seconds'] if data['total_time_seconds'] is not none else 'Неизвестно' }}</strong><span>время ответов, с</span></div>
   </div>
+  {% if data['xp'] is not none %}
+    <p>За прохождение <strong>+{{ data['xp'] }} XP</strong></p>
+    <a class="position-player-profile" href="{{ url_for('rewards.profile') }}">Мои прохождения</a>
+  {% endif %}
   {% if data['pending'] %}
     <p class="pending-note">Ваш результат предварительный: открытые ответы ожидают проверки.</p>
   {% endif %}
@@ -20,7 +24,7 @@
         <tbody>
           {% for item in players %}
             <tr {% if item['ID'] == player['ID'] %}class="current-player"{% endif %}>
-              <td>{{ item['PLACE'] }}</td><td>{{ item['PLAYER_NAME'] }}</td>
+              <td>{{ item['PLACE'] }}</td><td>{{ item['PLAYER_NAME'] }}{% if item['IS_HOST'] %} (создатель){% endif %}</td>
               <td>{{ item['TOTAL_SCORE'] or 0 }}{% if item['PENDING'] %} *{% endif %}</td>
               <td>{{ item['SECONDS'] if item['SECONDS'] is not none else 'Неизвестно' }}</td>
             </tr>

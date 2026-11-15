@@ -2,25 +2,263 @@
 {% extends 'quiz_base.html' %}
 {% block title %}Статистика викторины{% endblock %}
 {% block navigation %}
-<a class="quizzes-link" href="{{ url_for('quiz.index') }}">Мои викторины</a>
-<a class="play-link" href="{{ url_for('home') }}">Войти в игру</a>
+<a class="quizzes-link position-statistics-quizzes" href="{{ url_for('quiz.index') }}">Мои викторины</a>
+<a class="play-link position-statistics-play" href="{{ url_for('home') }}">Войти в игру</a>
 <div class="creator-menu">
   <span>{{ g.user['FIRST_NAME'] }}</span>
   <!-- кнопка выхода создателя -->
   <form class="exit-form" method="post" action="{{ url_for('auth.logout') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit">Выход</button>
+    <button class="position-statistics-logout" type="submit">Выход</button>
   </form>
 </div>
 {% endblock %}
 {% block content %}
+<style>
+
+/* мои викторины */
+.position-statistics-quizzes {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-statistics-quizzes {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-statistics-quizzes {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  box-sizing: border-box;
+  grid-column: 1;
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .position-statistics-quizzes {
+    grid-column: 1;
+    justify-self: center;
+  }
+}
+.position-statistics-quizzes:hover {
+  border-color: #60bf54;
+}
+.position-statistics-quizzes:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+
+/* войти в игру */
+.position-statistics-play {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-statistics-play {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-statistics-play {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  box-sizing: border-box;
+  grid-column: 2;
+}
+@media (max-width: 700px) {
+  .position-statistics-play {
+    grid-column: 1;
+    justify-self: center;
+  }
+}
+.position-statistics-play:hover {
+  border-color: #60bf54;
+}
+.position-statistics-play:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+
+/* к викторине */
+.position-statistics-back {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: transparent;
+  color: #69459a;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  margin: 24px 8px 24px 0;
+  vertical-align: middle;
+}
+.position-statistics-back:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-statistics-back:hover {
+  background: #f2edf8;
+}
+
+/* обновить */
+.position-statistics-refresh {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: transparent;
+  color: #69459a;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  margin: 24px 0;
+  vertical-align: middle;
+}
+.position-statistics-refresh:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-statistics-refresh:hover {
+  background: #f2edf8;
+}
+
+/* выход */
+.position-statistics-logout {
+  margin: 8px 0;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-statistics-logout {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-statistics-logout {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.position-statistics-logout:hover {
+  border-color: #60bf54;
+}
+.position-statistics-logout:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+
+/* сохранить оценку */
+.position-statistics-save-grade {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font: 600 16px Arial, sans-serif;
+  text-decoration: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  border-color: #60bf54;
+  background: #60bf54;
+  color: white;
+}
+.position-statistics-save-grade:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-statistics-save-grade:hover {
+  background: #50aa45;
+}
+</style>
 <link rel="stylesheet" href="{{ url_for('static', filename='statistics.css') }}">
 <h1>Статистика викторины</h1>
 <p class="subtitle">{{ quiz['TITLE'] }} · PIN: {{ quiz['PIN_CODE'] }} · {{ quiz['STATUS'] | status_ru }}</p>
-<div class="page-actions">
-  <a class="action-button" href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}">К викторине</a>
-  <a class="action-button" href="{{ url_for('statistics.index', quiz_id=quiz['ID']) }}">Обновить</a>
-</div>
+<a class="action-button position-statistics-back" href="{{ url_for('quiz.invite', quiz_id=quiz['ID']) }}">К викторине</a>
+<a class="action-button position-statistics-refresh" href="{{ url_for('statistics.index', quiz_id=quiz['ID']) }}">Обновить</a>
 {% if pending %}<p class="pending-note">Результаты предварительные: есть непроверенные открытые ответы.</p>{% endif %}
 {% if quiz['STATUS'] != 'finished' %}<p class="subtitle">Ручная оценка станет доступна после завершения игры.</p>{% endif %}
 <h2>Участники и рейтинг</h2>
@@ -30,7 +268,7 @@
   <thead><tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Время, с</th><th>Ожидают проверки</th></tr></thead>
   <tbody>
   {% for player in players %}
-    <tr><td>{{ player['PLACE'] }}</td><td>{{ player['PLAYER_NAME'] }}</td>
+    <tr><td>{{ player['PLACE'] }}</td><td>{{ player['PLAYER_NAME'] }}{% if player['IS_HOST'] %} (создатель){% endif %}</td>
       <td>{{ player['TOTAL_SCORE'] or 0 }}</td>
       <td>{{ player['SECONDS'] if player['SECONDS'] is not none else 'Неизвестно' }}</td>
       <td>{{ player['PENDING'] }}</td></tr>
@@ -58,7 +296,7 @@
       <input type="hidden" name="answer_id" value="{{ item['ID'] }}">
       <label for="points-{{ item['ID'] }}">Очки от 0 до {{ item['POINTS'] }}</label>
       <input id="points-{{ item['ID'] }}" name="points" type="number" min="0" max="{{ item['POINTS'] }}" step="1" value="{{ '' if item['PENDING'] else item['SCORE'] }}" required>
-      <button class="action-button button-green" type="submit">Сохранить оценку</button>
+      <button class="action-button button-green position-statistics-save-grade" type="submit">Сохранить оценку</button>
     </form>
   {% endif %}
 </article>

@@ -5,13 +5,22 @@
 
 {% block navigation %}
   <!-- верхняя панель -->
-  <a class="creator-login" href="{{ url_for('auth.login') }}">
-    Вход создателя
+  {% if g.user %}
+    <a class="creator-login position-join-profile" href="{{ url_for('rewards.profile') }}">
+      Мои прохождения
+    </a>
+    <a class="creator-register position-join-quizzes" href="{{ url_for('quiz.index') }}">
+      Мои викторины
+    </a>
+  {% else %}
+  <a class="creator-login position-join-login" href="{{ url_for('auth.login') }}">
+    Вход в аккаунт
   </a>
 
-  <a class="creator-register" href="{{ url_for('auth.register') }}">
+  <a class="creator-register position-join-register" href="{{ url_for('auth.register') }}">
     Регистрация
   </a>
+  {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -45,46 +54,6 @@
     padding: 16px 24px;
     border-radius: 0;
     background: #57a8c07a;
-  }
-
-  /* верхняя панель */
-  nav .creator-login,
-  nav .creator-register {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin: 0;
-    padding: 0 24px;
-    box-sizing: border-box;
-    border-radius: 8px;
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  /* верхняя панель */
-  nav .creator-login {
-    background: transparent;
-    border: 1px solid white;
-  }
-
-  /* верхняя панель */
-  nav .creator-login:hover {
-    background: transparent;
-    border-color: #60bf54;
-  }
-
-  /* верхняя панель */
-  nav .creator-register {
-    background: #60bf54;
-    border: 1px solid transparent;
-  }
-
-  /* верхняя панель */
-  nav .creator-register:hover {
-    background: #50aa45;
   }
 
   /* окно страницы */
@@ -141,8 +110,7 @@
   }
 
   /* кнопки управления */
-  main .join-form input:not([type=hidden]),
-  main .join-form button {
+  main .join-form input:not([type=hidden]){
     display: block;
     width: 100%;
     max-width: 330px;
@@ -177,28 +145,6 @@
     letter-spacing: 4px;
   }
 
-  /* кнопки управления */
-  main .join-form button {
-    margin: 50px auto 0;
-    border: none;
-    background: #60bf54;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  /* кнопки управления */
-  main .join-form button:hover {
-    background: #50aa45;
-  }
-
-  /* верхняя панель */
-  nav a:focus-visible,
-  main .join-form button:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 4px;
-  }
-
   /* уведомления и ошибки */
   .join-form .error {
     display: block;
@@ -227,13 +173,6 @@
       padding: 14px 12px;
     }
 
-    /* верхняя панель */
-    nav .creator-login,
-    nav .creator-register {
-      padding: 0 16px;
-      font-size: 14px;
-    }
-
     /* окно страницы */
     main {
       padding: 35px 16px 40px;
@@ -242,7 +181,6 @@
     /* окно страницы */
     .main-title {
       margin-bottom: 50px;
-
 
 font-size: 27px;
     }
@@ -257,6 +195,247 @@ font-size: 27px;
       font-size: 20px;
     }
   }
+
+/* мои прохождения */
+.position-join-profile {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-join-profile {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-join-profile {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid white;
+}
+@media (max-width: 480px) {
+  .position-join-profile {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-join-profile:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-join-profile:hover {
+  background: transparent;
+  border-color: #60bf54;
+}
+
+/* мои викторины */
+.position-join-quizzes {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-join-quizzes {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-join-quizzes {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #60bf54;
+  border: 1px solid transparent;
+}
+@media (max-width: 480px) {
+  .position-join-quizzes {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-join-quizzes:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-join-quizzes:hover {
+  background: #50aa45;
+}
+
+/* вход создателя */
+.position-join-login {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-join-login {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-join-login {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid white;
+}
+@media (max-width: 480px) {
+  .position-join-login {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-join-login:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-join-login:hover {
+  background: transparent;
+  border-color: #60bf54;
+}
+
+/* регистрация */
+.position-join-register {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-join-register {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-join-register {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #60bf54;
+  border: 1px solid transparent;
+}
+@media (max-width: 480px) {
+  .position-join-register {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-join-register:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-join-register:hover {
+  background: #50aa45;
+}
+
+/* подключиться */
+.position-join-submit {
+  font: inherit;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  margin: 50px auto 0;
+  border: none;
+  background: #60bf54;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.position-join-submit:hover {
+  background: #50aa45;
+}
+.position-join-submit:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
 </style>
 
 <!-- форма подключения -->
@@ -330,6 +509,6 @@ font-size: 27px;
     {% endif %}
   </div>
 
-  <button type="submit">Подключиться</button>
+  <button class="position-join-submit" type="submit">Подключиться</button>
 </form>
 {% endblock %}

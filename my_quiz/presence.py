@@ -20,8 +20,12 @@ def has_left(player_id):
 def update_player(player_id):
     if has_left(player_id):
         return False
-    player_path(player_id).write_text(str(time()), encoding='utf-8')
+    resume_player(player_id)
     return True
+
+# восстанавливает подключение зарегистрированного игрока
+def resume_player(player_id):
+    player_path(player_id).write_text(str(time()), encoding='utf-8')
 
 # отмечает выход участника
 def leave_player(player_id):

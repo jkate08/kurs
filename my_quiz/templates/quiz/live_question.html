@@ -42,7 +42,7 @@
         <tbody>
           {% for item in players %}
           <tr>
-            <td>{{ item['PLACE'] }}</td><td>{{ item['PLAYER_NAME'] }}</td>
+            <td>{{ item['PLACE'] }}</td><td>{{ item['PLAYER_NAME'] }}{% if item['IS_HOST'] %} (создатель){% endif %}</td>
             <td>{{ item['TOTAL_SCORE'] or 0 }}{% if item['PENDING'] %} *{% endif %}</td>
             <td>{{ item['SECONDS'] if item['SECONDS'] is not none else 'Неизвестно' }}</td>
           </tr>
