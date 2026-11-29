@@ -54,15 +54,9 @@ function updateAnswers(form) {
 
 // кнопки редактора
 
-for (const form of document.querySelectorAll('.question-form')) {
-    // отмечает изменение данных
-    form.addEventListener('input', function () {
-        form.dataset.changed = 'yes';
-    });
-
+function bindQuestion(form) {
     // обрабатывает выбор в форме
     form.addEventListener('change', function (event) {
-        form.dataset.changed = 'yes';
         // в обычном вопросе выбирается только один правильный ответ
         if (
             event.target.name === 'correct' && event.target.checked &&
@@ -92,9 +86,8 @@ for (const form of document.querySelectorAll('.question-form')) {
             .content.cloneNode(true);
 
         form.querySelector('.answers-list').append(row);
-        form.dataset.changed = 'yes';
-
         updateAnswers(form);
+        storeDraft();
     });
 
     // обрабатывает нажатие кнопки
@@ -128,46 +121,198 @@ for (const form of document.querySelectorAll('.question-form')) {
             );
         }
 
-        form.dataset.changed = 'yes';
         updateAnswers(form);
+        storeDraft();
     });
 
     updateAnswers(form);
 }
 
-// несохранённые изменения
+const editor = document.getElementById('questions-editor');
+const list = document.getElementById('question-list');
+const errorMessage = document.getElementById('editor-error');
+let revision = editor.dataset.revision;
 
-// предупреждает о несохранённых изменениях
-window.addEventListener('beforeunload', function (event) {
-    if (document.querySelector('.question-form[data-changed="yes"]')) {
-        event.preventDefault();
-        event.returnValue = '';
+function renumber() {
+    Array.from(list.children).forEach((card, index) => {
+        card.querySelector('legend').textContent = `Вопрос ${index + 1}`;
+    });
+    editor.querySelector('.editor-empty').hidden = list.children.length > 0;
+}
+
+// запоминает и незаконченные строки
+function readFields(container, selector = '[name]') {
+    const values = {};
+    for (const field of container.querySelectorAll(selector)) {
+        values[field.name] = field.type === 'checkbox' ? field.checked : field.value;
     }
-});
+    return values;
+}
 
-// обрабатывает отправку формы
-document.addEventListener('submit', function (event) {
-    const changed = document.querySelectorAll('.question-form[data-changed="yes"]');
-    let otherChanges = false;
-    for (const form of changed) {
-        if (form !== event.target) {
-            otherChanges = true;
-            break;
+let editNumber = 0;
+let dirty = false;
+let timer;
+let pending;
+
+function storeDraft() {
+    dirty = true;
+    editNumber++;
+    clearTimeout(timer);
+    timer = setTimeout(saveQuestions, 600);
+    rememberCards();
+}
+
+function rememberCards() {
+    const cards = Array.from(list.children, card => ({
+        id: card.dataset.id,
+        fields: readFields(card, '[name]:not(.answer-row [name])'),
+        answers: Array.from(card.querySelectorAll('.answer-row'), row => readFields(row)),
+    }));
+    try {
+        sessionStorage.setItem(editor.dataset.key, JSON.stringify({revision, cards}));
+    } catch {
+        errorMessage.textContent = 'Браузер не смог запомнить черновик. Дождитесь автосохранения перед выходом.';
+    }
+}
+
+function fillFields(container, values) {
+    for (const field of container.querySelectorAll('[name]')) {
+        if (!(field.name in values)) continue;
+        if (field.type === 'checkbox') field.checked = values[field.name];
+        else field.value = values[field.name];
+    }
+}
+
+// собирает карточку из заготовки
+function appendCard(id, fields, answers) {
+    const card = document.getElementById('question-template').content.firstElementChild.cloneNode(true);
+    card.dataset.id = id;
+    fillFields(card, fields);
+    for (const answer of answers) {
+        const row = document.getElementById('answer-template').content.firstElementChild.cloneNode(true);
+        fillFields(row, answer);
+        card.querySelector('.answers-list').append(row);
+    }
+    list.append(card);
+    bindQuestion(card);
+    return card;
+}
+
+for (const card of list.children) bindQuestion(card);
+
+if (errorMessage) {
+    try {
+        const draft = JSON.parse(sessionStorage.getItem(editor.dataset.key));
+        if (draft) {
+            revision = draft.revision;
+            list.replaceChildren();
+            for (const card of draft.cards) appendCard(card.id, card.fields, card.answers);
+            renumber();
+            storeDraft();
         }
+    } catch {
+        errorMessage.textContent = 'Не удалось открыть черновик.';
     }
 
-    if (
-        otherChanges &&
-        !confirm(
-            'В других вопросах есть несохранённые изменения. ' +
-            'Продолжить без их сохранения?'
-        )
-    ) {
+    editor.addEventListener('input', storeDraft);
+    editor.addEventListener('change', storeDraft);
+
+    editor.querySelector('.position-editor-question-add').addEventListener('click', () => {
+        let order = 0;
+        for (const field of list.querySelectorAll('[name="question_order"]')) {
+            order = Math.max(order, Number(field.value));
+        }
+        const card = appendCard('', {question_order: order + 1}, [{correct: true}, {}]);
+        renumber();
+        storeDraft();
+        card.querySelector('[name="question_text"]').focus();
+    });
+
+    list.addEventListener('click', event => {
+        const button = event.target.closest('.position-editor-question-delete');
+        if (button && confirm('Удалить вопрос и его варианты?')) {
+            button.closest('.question-form').remove();
+            renumber();
+            storeDraft();
+        }
+    });
+
+    editor.addEventListener('submit', event => event.preventDefault());
+
+    // перед переходом записывает готовые вопросы в викторину
+    document.addEventListener('click', async event => {
+        const link = event.target.closest('a[href]');
+        if (!link || !dirty || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        await saveQuestions();
+        location.assign(link.href);
+    });
+
+    const logout = document.querySelector('.creator-menu form');
+    logout.addEventListener('submit', async event => {
+        if (!dirty) return;
+        event.preventDefault();
+        await saveQuestions();
+        logout.submit();
+    });
+
+    window.addEventListener('beforeunload', event => {
+        if (pending) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });
+    window.addEventListener('online', saveQuestions);
+}
+
+// сохраняет после паузы во вводе
+async function saveQuestions() {
+    clearTimeout(timer);
+    if (pending) await pending;
+    if (pending) return saveQuestions();
+    if (!dirty) return;
+    if (!editor.checkValidity()) {
+        errorMessage.textContent = 'Черновик. Заполните обязательные поля для автосохранения.';
         return;
     }
+    const number = editNumber;
+    const cards = Array.from(list.children);
+    const data = new URLSearchParams();
+    data.set('csrf_token', editor.elements.csrf_token.value);
+    data.set('revision', revision);
+    data.set('count', cards.length);
+    cards.forEach((card, index) => {
+        data.append('question_id', card.dataset.id);
+        for (const field of card.querySelectorAll('[name]')) {
+            if (field.disabled || (field.type === 'checkbox' && !field.checked)) continue;
+            data.append(`${index}.${field.name}`, field.value);
+        }
+    });
 
-    for (const form of changed) {
-        delete form.dataset.changed;
-    }
-});
+    pending = (async () => {
+        try {
+            const response = await fetch(location.pathname, {method: 'POST', body: data});
+            const result = await response.json();
+            if (!response.ok || !result.saved) {
+                throw new Error(result.error || 'Не удалось сохранить вопросы.');
+            }
+            revision = result.revision;
+            cards.forEach((card, index) => { card.dataset.id = result.ids[index]; });
+            if (number === editNumber) {
+                dirty = false;
+                sessionStorage.removeItem(editor.dataset.key);
+                errorMessage.textContent = 'Вопросы сохранены';
+            } else {
+                rememberCards();
+            }
+        } catch (error) {
+            errorMessage.textContent = error instanceof SyntaxError
+                ? 'Не удалось сохранить вопросы. Проверьте вход в аккаунт.'
+                : error.message;
+        } finally {
+            pending = null;
+        }
+    })();
+    await pending;
+    if (number !== editNumber) return saveQuestions();
+}

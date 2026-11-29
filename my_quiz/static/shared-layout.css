@@ -23,12 +23,16 @@ body[data-page="quiz.index"] .quiz-status {
 }
 
 /* фон страницы */
-body[data-page^="auth."] .login-window,
+body[data-page^="auth."] .login-window { background: #fff; color: #242238; }
+
 body[data-page^="auth."] .register-window { background: #fff; color: #242238; }
 /* поля формы */
-body[data-page^="auth."] .login-title,
-body[data-page^="auth."] .register-title,
-body[data-page^="auth."] main label,
+body[data-page^="auth."] .login-title { color: #242238; }
+
+body[data-page^="auth."] .register-title { color: #242238; }
+
+body[data-page^="auth."] main label { color: #242238; }
+
 body[data-page^="auth."] .auth-links { color: #242238; }
 /* поля формы */
 body[data-page^="auth."] main input:not([type=hidden]) {

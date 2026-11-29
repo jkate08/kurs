@@ -141,8 +141,34 @@
   }
 
   /* поля формы */
-  .settings-form input:not([type=checkbox]):not([type=hidden]),
-  .settings-form textarea,
+  .settings-form input:not([type=checkbox]):not([type=hidden]) {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    border: 1px solid #bdb7cd;
+    border-radius: 8px;
+    background: white;
+    color: #242238;
+    font: inherit;
+  }
+
+  .settings-form textarea {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    border: 1px solid #bdb7cd;
+    border-radius: 8px;
+    background: white;
+    color: #242238;
+    font: inherit;
+  }
+
   .settings-form select {
     display: block;
     width: 100%;
@@ -580,13 +606,13 @@
     </label>
 
     <label>
-      Дата и время сервера для запуска по расписанию
+      Дата и время для запуска по расписанию
       <input
         type="datetime-local"
         name="start_date"
         id="start-date"
         {% if start != 'scheduled' %}disabled{% else %}required{% endif %}
-        value="{{ request.form.get('start_date', quiz['START_DATE'].strftime('%Y-%m-%dT%H:%M') if quiz and quiz['START_DATE'] else '') }}"
+        value="{{ request.form.get('start_date', quiz['START_DATE'].strftime('%Y-%m-%dT%H:%M') if quiz and quiz['START_DATE'] else default_start) }}"
       >
 
 

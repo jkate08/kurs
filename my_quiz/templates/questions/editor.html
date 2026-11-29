@@ -137,8 +137,28 @@
   }
 
   /* вопросы и варианты ответов */
-  .question-form input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
-  .question-form textarea,
+  .question-form input:not([type=checkbox]):not([type=radio]):not([type=hidden]) {
+    width: 100%;
+    max-width: none;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #bdb7cd;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+  }
+
+  .question-form textarea {
+    width: 100%;
+    max-width: none;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #bdb7cd;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+  }
+
   .question-form select {
     width: 100%;
     max-width: none;
@@ -494,28 +514,6 @@
   background: #50aa45;
 }
 
-/* сохранить вопрос */
-.position-editor-question-save {
-  display: inline-block;
-  padding: 10px 18px;
-  border: 1px solid #896bb0;
-  border-radius: 8px;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  position: relative;
-  left: 0px;
-  top: 0px;
-  border-color: #60bf54;
-  background: #60bf54;
-  color: white;
-  margin: 24px 12px 24px 0;
-  vertical-align: middle;
-}
-.position-editor-question-save:hover {
-  background: #50aa45;
-}
-
 /* удалить вопрос */
 .position-editor-question-delete {
   display: inline-block;
@@ -535,25 +533,12 @@
   vertical-align: middle;
 }
 
-/* добавить первый вопрос */
-.position-editor-first-question {
-  margin: 8px 0;
-  display: inline-block;
-  padding: 10px 18px;
-  border: 1px solid #896bb0;
-  border-radius: 8px;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  position: relative;
-  left: 0px;
-  top: 0px;
-  border-color: #60bf54;
-  background: #60bf54;
-  color: white;
-}
-.position-editor-first-question:hover {
-  background: #50aa45;
+/* когда вопросов ещё нет */
+.editor-empty {
+  margin: 32px 0;
+  text-align: center;
+  color: #574969;
+  font-size: 20px;
 }
 </style>
 
@@ -576,24 +561,11 @@
   </p>
 {% endif %}
 
-<p class="editor-help">
-  Каждый вопрос сохраняется отдельно.
-  Перед добавлением нового вопроса или переходом на другую
-  страницу сохраните изменения в карточках.
-</p>
-
-{% for question in questions %}
-  <form
-    class="question-form"
-    id="question-{{ question['ID'] }}"
-    method="post"
-  >
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="question_id" value="{{ question['ID'] }}">
-
+{% macro card(question, number) %}
+  <section class="question-form" data-id="{{ question['ID'] }}">
 <!-- поля вопроса -->
     <fieldset {% if not editable %}disabled{% endif %}>
-      <legend>Вопрос {{ loop.index }}</legend>
+      <legend>Вопрос {{ number }}</legend>
 
       <div class="settings-row">
         <div>
@@ -739,51 +711,54 @@
 
       </div>
 
-      <!-- кнопки добавления варианта и вопроса -->
+      <!-- добавить вариант -->
       <button type="button" class="add-answer position-editor-answer-add">
         Добавить вариант
       </button>
-      <button class="green-button position-editor-question-add" type="submit" form="add-question-form" name="action" value="add" formnovalidate>
-        Добавить вопрос
-      </button>
-
       <p class="editor-help">
         Открытый ответ оценивается вручную.
         Голосование не даёт очков.
       </p>
 
-      <button class="green-button position-editor-question-save" name="action" value="save">
-        Сохранить вопрос
-      </button>
-
       <button
         class="delete-button position-editor-question-delete"
-        name="action"
-        value="delete"
-        formnovalidate
-        onclick="return confirm('Удалить вопрос и его варианты?')"
+        type="button"
       >
         Удалить вопрос
       </button>
     </fieldset>
-  </form>
-{% else %}
-  <p>Вопросов пока нет.</p>
+  </section>
+{% endmacro %}
+
+<form id="questions-editor" method="post" data-key="questions-{{ g.user['ID'] }}-{{ quiz['ID'] }}" data-revision="{{ revision }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div id="question-list">
+    {% for question in questions %}
+      {{ card(question, loop.index) }}
+    {% endfor %}
+  </div>
+
+  <p class="editor-empty" {% if questions %}hidden{% endif %}>Вопросов пока нет.</p>
+
   {% if editable %}
-    <button class="green-button position-editor-first-question" type="submit" form="add-question-form" name="action" value="add">
+    <!-- добавить вопрос -->
+    <button type="button" class="green-button position-editor-question-add">
       Добавить вопрос
     </button>
-  {% endif %}
-{% endfor %}
 
-<!-- заготовка варианта -->
+    <p role="status" id="editor-error"></p>
+  {% endif %}
+</form>
+
 {% if editable %}
-  <!-- форма добавления нового вопроса -->
-  <form id="add-question-form" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  </form>
+  <!-- заготовка нового вопроса -->
+  <template id="question-template">
+    {{ card({'ID': '', 'QUESTION_TYPE': 'Обычный', 'POINTS': 100,
+             'QUESTION_ORDER': 1, 'QUESTION_TEXT': '', 'EXPLANATION': '', 'answers': []}, '') }}
+  </template>
 {% endif %}
 
+<!-- заготовка варианта -->
 <template id="answer-template">
   <div class="answer-row">
     <div class="answer-heading">

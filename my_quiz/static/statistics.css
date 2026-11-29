@@ -24,7 +24,9 @@ main h2 { margin-top: 30px; }
 /* таблица результатов */
 .rating-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
 /* таблица результатов */
-.rating-table th, .rating-table td { padding: 13px; border-bottom: 1px solid #e5dff2; overflow-wrap: anywhere; }
+.rating-table th { padding: 13px; border-bottom: 1px solid #e5dff2; overflow-wrap: anywhere; }
+
+.rating-table td { padding: 13px; border-bottom: 1px solid #e5dff2; overflow-wrap: anywhere; }
 /* таблица результатов */
 .rating-table th { background: #f2edf8; color: #69459a; }
 /* таблица результатов */
@@ -52,7 +54,9 @@ main .grade-form input[type=number] { width: 110px; padding: 10px; border: 1px s
 /* результаты игры */
 .result-summary > div { min-width: 130px; padding: 18px; background: #f8f6fc; border-radius: 10px; }
 /* результаты игры */
-.result-summary strong, .result-summary span { display: block; }
+.result-summary strong { display: block; }
+
+.result-summary span { display: block; }
 /* результаты игры */
 .result-summary strong { color: #69459a; font-size: 30px; }
 /* результаты игры */
@@ -61,4 +65,6 @@ main .grade-form input[type=number] { width: 110px; padding: 10px; border: 1px s
 @media (max-width: 700px) { nav { grid-template-columns: 1fr; gap: 12px; padding: 12px 16px; } /* имя создателя и выход */
 .creator-menu { grid-column: 1; justify-self: center; } /* окно страницы */
 main { margin: 24px 16px; padding: 24px 16px; } /* таблица результатов */
-.rating-table th, .rating-table td { padding: 10px; } }
+.rating-table th { padding: 10px; }
+
+.rating-table td { padding: 10px; } }

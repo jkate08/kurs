@@ -25,7 +25,13 @@
     }
 
     /* верхняя панель */
-    nav,
+    nav {
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 14px;
+      background: white;
+    }
+
     main {
       margin-bottom: 20px;
       padding: 20px;
@@ -45,8 +51,22 @@
     }
 
     /* поля формы */
-    input:not([type=checkbox]):not([type=hidden]),
-    textarea,
+    input:not([type=checkbox]):not([type=hidden]) {
+      display: block;
+      width: 95%;
+      max-width: 600px;
+      padding: 9px;
+      font: inherit;
+    }
+
+    textarea {
+      display: block;
+      width: 95%;
+      max-width: 600px;
+      padding: 9px;
+      font: inherit;
+    }
+
     select {
       display: block;
       width: 95%;
@@ -81,7 +101,10 @@
     }
 
     /* верхняя панель */
-    .quiz-index nav,
+    .quiz-index nav {
+      text-align: center;
+    }
+
     .quiz-index main {
       text-align: center;
     }

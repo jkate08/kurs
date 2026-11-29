@@ -1,9 +1,12 @@
 # редактор вопросов и вариантов
 
+import hashlib
+import json
+
 import fdb
 from flask import (
-    Blueprint, abort, flash, g, redirect,
-    render_template, request, url_for,
+    Blueprint, abort, g,
+    render_template, request,
 )
 
 from my_quiz.auth import login_required
@@ -21,10 +24,11 @@ TYPES = (
 )
 
 # собирает вопрос и варианты из формы
-def read_form():
-    texts = request.form.getlist('answer_text')
-    explanations = request.form.getlist('answer_explanation')
-    correct = request.form.getlist('correct')
+def read_form(prefix):
+    form = request.form
+    texts = form.getlist(prefix + 'answer_text')
+    explanations = form.getlist(prefix + 'answer_explanation')
+    correct = form.getlist(prefix + 'correct')
     answers = []
 
     for i, text in enumerate(texts):
@@ -40,11 +44,11 @@ def read_form():
         })
 
     return {
-        'QUESTION_TEXT': request.form.get('question_text', '').strip(),
-        'QUESTION_TYPE': request.form.get('question_type', ''),
-        'POINTS': request.form.get('points', ''),
-        'QUESTION_ORDER': request.form.get('question_order', ''),
-        'EXPLANATION': request.form.get('explanation', '').strip(),
+        'QUESTION_TEXT': form.get(prefix + 'question_text', '').strip(),
+        'QUESTION_TYPE': form.get(prefix + 'question_type', ''),
+        'POINTS': form.get(prefix + 'points', ''),
+        'QUESTION_ORDER': form.get(prefix + 'question_order', ''),
+        'EXPLANATION': form.get(prefix + 'explanation', '').strip(),
         'answers': answers,
     }
 
@@ -156,6 +160,12 @@ ORDER BY ANSWER_ORDER, ID''',
 
     return questions
 
+# замечает изменения из другой вкладки
+def question_revision(questions):
+    return hashlib.sha256(
+        json.dumps(questions, sort_keys=True, default=str).encode()
+    ).hexdigest()
+
 # добавляет изменяет и удаляет вопросы
 @bp.route('/<int:quiz_id>/questions', methods=['GET', 'POST'])
 @login_required
@@ -198,176 +208,85 @@ def editor(quiz_id):
         and not has_answers
     )
 
-    draft = None
-    question_id = None
+    questions = load_questions(cursor, quiz_id)
+    revision = question_revision(questions)
 
     if request.method == 'POST':
         if not editable:
-            db.rollback()
+            abort(409, 'Редактирование этой викторины закрыто.')
 
-            abort(
-                409,
-                'Редактирование закрыто. Завершите игру '
-                'и подготовьте повторную игру.',
-            )
+        if request.form.get('revision') != revision:
+            return {'error': 'Вопросы изменились. Откройте редактор в новой вкладке, чтобы сверить изменения.'}, 409
 
-        action = request.form.get('action')
-
+        existing = {question['ID'] for question in questions}
+        retained = set()
+        drafts = []
         try:
-            # добавление вопроса с двумя начальными вариантами
-            if action == 'add':
-                cursor.execute(
-                    '''SELECT MAX(QUESTION_ORDER)
-                       FROM QUESTIONS WHERE QUIZ_ID=?''',
-                    (quiz_id,),
-                )
-                order = (cursor.fetchone()[0] or 0) + 1
+            question_ids = request.form.getlist('question_id')
+            if request.form.get('count') != str(len(question_ids)):
+                abort(400)
+            for index, value in enumerate(question_ids):
+                question_id = int(value) if value else None
+                if value and (question_id not in existing or question_id in retained):
+                    abort(400)
+                if value:
+                    retained.add(question_id)
+                draft = read_form(f'{index}.')
+                try:
+                    validate(draft)
+                except ValueError as error:
+                    raise ValueError(f'Вопрос {index + 1}. {error}') from error
+                drafts.append((question_id, draft))
 
-                if order > 2147483647:
-                    raise ValueError(
-                        'Уменьшите порядок последнего вопроса '
-                        'перед добавлением нового.'
+            # удаление вопроса после удаления его вариантов
+            for question_id in existing - retained:
+                cursor.execute('DELETE FROM ANSWERS WHERE QUESTION_ID=?', (question_id,))
+                cursor.execute('DELETE FROM QUESTIONS WHERE ID=? AND QUIZ_ID=?', (question_id, quiz_id))
+
+            # сохранение текста и настроек вопроса
+            saved_ids = []
+            for question_id, draft in drafts:
+                values = (draft['QUESTION_TYPE'], draft['QUESTION_TEXT'],
+                          draft['POINTS'], draft['QUESTION_ORDER'], draft['EXPLANATION'] or None)
+                if question_id is None:
+                    cursor.execute(
+                        '''INSERT INTO QUESTIONS
+                           (QUESTION_TYPE, QUESTION_TEXT, POINTS, QUESTION_ORDER, EXPLANATION, QUIZ_ID)
+                           VALUES (?, ?, ?, ?, ?, ?) RETURNING ID''',
+                        values + (quiz_id,),
                     )
+                    question_id = cursor.fetchone()[0]
+                else:
+                    cursor.execute(
+                        '''UPDATE QUESTIONS SET QUESTION_TYPE=?, QUESTION_TEXT=?,
+                           POINTS=?, QUESTION_ORDER=?, EXPLANATION=? WHERE ID=? AND QUIZ_ID=?''',
+                        values + (question_id, quiz_id),
+                    )
+                    cursor.execute('DELETE FROM ANSWERS WHERE QUESTION_ID=?', (question_id,))
 
-                cursor.execute(
-                    '''INSERT INTO QUESTIONS
-                       (QUIZ_ID, QUESTION_TYPE, QUESTION_TEXT,
-                        POINTS, QUESTION_ORDER)
-                       VALUES (?, ?, ?, ?, ?)
-                       RETURNING ID''',
-                    (
-                        quiz_id,
-                        'Обычный',
-                        'Новый вопрос',
-                        100,
-                        order,
-                    ),
-                )
-                question_id = cursor.fetchone()[0]
+                saved_ids.append(question_id)
 
-                for i in range(2):
+                # запись обновлённого списка вариантов
+                for order, answer in enumerate(draft['answers'], 1):
                     cursor.execute(
                         '''INSERT INTO ANSWERS
-                           (QUESTION_ID, ANSWER_TEXT,
-                            IS_CORRECT, ANSWER_ORDER)
-                           VALUES (?, ?, ?, ?)''',
-                        (
-                            question_id,
-                            f'Вариант {i + 1}',
-                            i == 0,
-                            i + 1,
-                        ),
+                           (QUESTION_ID, ANSWER_TEXT, IS_CORRECT, ANSWER_ORDER, EXPLANATION)
+                           VALUES (?, ?, ?, ?, ?)''',
+                        (question_id, answer['ANSWER_TEXT'], answer['IS_CORRECT'],
+                         order, answer['EXPLANATION'] or None),
                     )
 
-            elif action in ('save', 'delete'):
-                try:
-                    question_id = int(
-                        request.form.get('question_id', '')
-                    )
-                except ValueError:
-                    abort(400)
-
-                cursor.execute(
-                    '''SELECT ID FROM QUESTIONS
-                       WHERE ID=? AND QUIZ_ID=?''',
-                    (question_id, quiz_id),
-                )
-
-                if cursor.fetchone() is None:
-                    abort(404)
-
-                # сохранение текста и настроек вопроса
-                if action == 'save':
-                    draft = read_form()
-                    validate(draft)
-
-                    cursor.execute(
-                        '''UPDATE QUESTIONS SET
-                           QUESTION_TYPE=?, QUESTION_TEXT=?,
-                           POINTS=?, QUESTION_ORDER=?, EXPLANATION=?
-
-
-WHERE ID=? AND QUIZ_ID=?''',
-                        (
-                            draft['QUESTION_TYPE'],
-                            draft['QUESTION_TEXT'],
-                            draft['POINTS'],
-                            draft['QUESTION_ORDER'],
-                            draft['EXPLANATION'] or None,
-                            question_id,
-                            quiz_id,
-                        ),
-                    )
-
-                cursor.execute(
-                    'DELETE FROM ANSWERS WHERE QUESTION_ID=?',
-                    (question_id,),
-                )
-
-                if action == 'delete':
-                    # удаление вопроса после удаления его вариантов
-                    cursor.execute(
-                        '''DELETE FROM QUESTIONS
-                           WHERE ID=? AND QUIZ_ID=?''',
-                        (question_id, quiz_id),
-                    )
-
-                else:
-                    # запись обновлённого списка вариантов
-                    for i, answer in enumerate(draft['answers'], 1):
-                        cursor.execute(
-                            '''INSERT INTO ANSWERS
-                               (QUESTION_ID, ANSWER_TEXT, IS_CORRECT,
-                                ANSWER_ORDER, EXPLANATION)
-                               VALUES (?, ?, ?, ?, ?)''',
-                            (
-                                question_id,
-                                answer['ANSWER_TEXT'],
-                                answer['IS_CORRECT'],
-                                i,
-                                answer['EXPLANATION'] or None,
-                            ),
-                        )
-
-            else:
-                abort(400)
-
+            revision = question_revision(load_questions(cursor, quiz_id))
             db.commit()
-
-            messages = {
-                'add': 'Вопрос добавлен',
-                'save': 'Вопрос сохранён',
-                'delete': 'Вопрос удалён',
-            }
-            flash(messages[action].rstrip('.'))
-
-            target = url_for(
-                'questions.editor',
-                quiz_id=quiz_id,
-            )
-
-            if action != 'delete':
-                target += f'#question-{question_id}'
-
-            return redirect(target)
+            return {'saved': True, 'revision': revision, 'ids': saved_ids}
 
         except ValueError as error:
             db.rollback()
-            flash(str(error).rstrip('.'))
+            return {'error': str(error)}, 400
 
         except fdb.DatabaseError:
             db.rollback()
             raise
-
-    questions = load_questions(cursor, quiz_id)
-
-    # возвращение введённых данных при ошибке сохранения
-    if draft is not None:
-        for i, question in enumerate(questions):
-            if question['ID'] == question_id:
-                draft['ID'] = question_id
-                questions[i] = draft
-                break
 
     return render_template(
         'questions/editor.html',
@@ -375,4 +294,5 @@ WHERE ID=? AND QUIZ_ID=?''',
         questions=questions,
         editable=editable,
         types=TYPES,
+        revision=revision,
     )

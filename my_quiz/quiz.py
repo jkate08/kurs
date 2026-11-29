@@ -310,6 +310,7 @@ def create():
 
     return render_template(
         'quiz/form.html',
+        default_start=datetime.now().strftime('%Y-%m-%dT%H:%M'),
         quiz=None,
     )
 
@@ -397,6 +398,7 @@ def edit(quiz_id):
 
     return render_template(
         'quiz/form.html',
+        default_start=datetime.now().strftime('%Y-%m-%dT%H:%M'),
         quiz=quiz,
     )
 

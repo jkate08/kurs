@@ -206,7 +206,16 @@
   }
 
   /* вопросы и варианты ответов */
-  #question-area .answer-option,
+  #question-area .answer-option {
+    width: 100%;
+    min-height: 64px;
+    padding: 16px;
+    box-sizing: border-box;
+    border: 1px solid #bdb7cd;
+    border-radius: 8px;
+    white-space: normal;
+  }
+
   #question-area .answer-result {
     width: 100%;
     min-height: 64px;
@@ -234,7 +243,19 @@
   }
 
   /* вопросы и варианты ответов */
-  #question-area .answer-option input[type="radio"],
+  #question-area .answer-option input[type="radio"] {
+    display: inline-block;
+    flex: 0 0 18px;
+    width: 18px;
+    max-width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    accent-color: #896bb0;
+  }
+
   #question-area .answer-option input[type="checkbox"] {
     display: inline-block;
     flex: 0 0 18px;
@@ -349,7 +370,13 @@
   }
 
   /* уведомления и ошибки */
-  #timer-error,
+  #timer-error {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin: 20px 0 0;
+    color: #9c3041;
+  }
+
   .load-error {
     grid-column: 1 / -1;
     grid-row: 4;
@@ -358,7 +385,10 @@
   }
 
   /* уведомления и ошибки */
-  #answer-error:empty,
+  #answer-error:empty {
+    display: none;
+  }
+
   #timer-error:empty {
     display: none;
   }
@@ -423,7 +453,9 @@
 /* таблица результатов */
 .rating-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
 /* таблица результатов */
-.rating-table th, .rating-table td { padding: 13px; border-bottom: 1px solid #e5dff2; overflow-wrap: anywhere; }
+.rating-table th { padding: 13px; border-bottom: 1px solid #e5dff2; overflow-wrap: anywhere; }
+
+.rating-table td { padding: 13px; border-bottom: 1px solid #e5dff2; overflow-wrap: anywhere; }
 /* таблица результатов */
 .rating-table th { background: #f2edf8; color: #69459a; }
 /* таблица результатов */
@@ -451,7 +483,9 @@ main .grade-form input[type=number] { width: 110px; padding: 10px; border: 1px s
 /* результаты игры */
 .result-summary > div { min-width: 130px; padding: 18px; background: #f8f6fc; border-radius: 10px; }
 /* результаты игры */
-.result-summary strong, .result-summary span { display: block; }
+.result-summary strong { display: block; }
+
+.result-summary span { display: block; }
 /* результаты игры */
 .result-summary strong { color: #69459a; font-size: 30px; }
 /* результаты игры */
