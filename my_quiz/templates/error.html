@@ -1,0 +1,25 @@
+{# окно ошибки #}
+{% extends 'quiz_base.html' %}
+
+{% block title %}Ошибка загрузки{% endblock %}
+
+{% block content %}
+<style>
+
+/* мои викторины */
+.position-error-quizzes {
+  color: #5939af;
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+</style>
+  <!-- сообщение об ошибке -->
+  <h1>Не удалось загрузить файл</h1>
+
+  <p>{{ message.rstrip('.') }}</p>
+
+  <p>
+    <a class="position-error-quizzes" href="{{ url_for('quiz.index') }}">Мои викторины</a>
+  </p>
+{% endblock %}

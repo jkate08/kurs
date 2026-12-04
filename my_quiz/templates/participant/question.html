@@ -1,0 +1,143 @@
+{# вопрос и результат ответа #}
+<!-- блок страницы -->
+<section class="question-card">
+  <!-- текущий вопрос -->
+  <p class="question-progress">
+    Вопрос {{ quiz['QUESTION_NUMBER'] }}
+    из {{ quiz['QUESTION_COUNT'] }}
+  </p>
+
+  <h2>{{ question['QUESTION_TEXT'] }}</h2>
+
+  {% if quiz['STATUS'] == 'question' %}
+    {% if answered %}
+      <p class="answer-saved">
+        Ответ сохранён. Дождитесь окончания времени.
+      </p>
+    {% else %}
+      <!-- форма отправки ответа -->
+      <!-- форма отправки ответа -->
+      <form
+        id="answer-form"
+        method="post"
+        action="{{ url_for('participant.answer') }}"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="question_id" value="{{ question['ID'] }}">
+
+        {% if question['QUESTION_TYPE'] == 'Открытый' %}
+          <label for="answer-text">Ваш ответ</label>
+
+          <textarea
+            id="answer-text"
+            name="answer_text"
+            rows="3"
+            maxlength="200"
+            required
+          ></textarea>
+        {% else %}
+          <p>
+            {{ 'Выберите все правильные варианты.'
+               if question['QUESTION_TYPE'] == 'Множественный'
+               else 'Выберите один вариант.' }}
+          </p>
+
+          <div class="answer-options">
+            {% for answer in answers %}
+              <label class="answer-option">
+                <input
+                  type="{{ 'checkbox' if question['QUESTION_TYPE'] == 'Множественный' else 'radio' }}"
+                  name="answer_id"
+                  value="{{ answer['ID'] }}"
+                >
+
+                <span>{{ answer['ANSWER_TEXT'] }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <button class="submit-answer position-player-answer" type="submit">
+          Ответить
+        </button>
+      </form>
+    {% endif %}
+
+  {% else %}
+    <!-- результат ответа -->
+    {% if missed %}
+      <p>Вы не отправили ответ на этот вопрос.</p>
+    {% endif %}
+
+    {% if question['QUESTION_TYPE'] == 'Открытый' %}
+      {% if not missed %}
+        <p>
+          Ваш ответ:
+          <strong>{{ text }}</strong>
+        </p>
+
+        {% if pending %}
+          <p>Ответ ожидает ручной проверки.</p>
+        {% else %}
+          <p>Начислено очков: {{ points }}</p>
+        {% endif %}
+      {% endif %}
+
+    {% elif question['QUESTION_TYPE'] == 'Голосование' %}
+      <p>Результаты голосования. Очки не начисляются.</p>
+
+      {% for answer in answers %}
+        <div
+          class="answer-result {{ 'chosen-option' if answer['ID'] in chosen else '' }}"
+        >
+          <strong>{{ answer['ANSWER_TEXT'] }}</strong>
+
+          <p>
+            Голосов: {{ votes.get(answer['ID'], 0) }}
+
+            {% if answer['ID'] in chosen %}
+              · Ваш выбор
+            {% endif %}
+          </p>
+
+          {% if answer['EXPLANATION'] %}
+            <p>{{ answer['EXPLANATION'] }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+    {% else %}
+      <p>
+        Начислено очков:
+        <strong>{{ points }}</strong>
+      </p>
+
+      {% for answer in answers %}
+        <div
+          class="answer-result {% if answer['IS_CORRECT'] %}correct-option{% elif answer['ID'] in chosen %}wrong-option{% endif %}"
+        >
+          <strong>{{ answer['ANSWER_TEXT'] }}</strong>
+
+          {% if answer['IS_CORRECT'] %}
+            <p>Правильный вариант</p>
+          {% endif %}
+
+          {% if answer['ID'] in chosen %}
+            <p>Ваш выбор</p>
+          {% endif %}
+
+          {% if answer['EXPLANATION'] %}
+            <p>{{ answer['EXPLANATION'] }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if question['EXPLANATION'] %}
+      <div class="question-explanation">
+        <h3>Пояснение</h3>
+        <p>{{ question['EXPLANATION'] }}</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>

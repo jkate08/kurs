@@ -1,0 +1,288 @@
+{# общая страница и верхняя панель #}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}майКвиз{% endblock %}</title>
+
+  <style>
+    
+    /* фон страницы */
+    body {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 0 18px;
+      background-color: #b7c6f5;
+      background-image: url("{{ url_for('static', filename='images/quiz-background.png') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #242238;
+      font: 17px Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* верхняя панель */
+    nav {
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 14px;
+      background: white;
+    }
+
+    main {
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 14px;
+      background: white;
+    }
+
+    /* блоки формы */
+    .logout-form {
+      display: inline;
+    }
+
+    /* поля формы */
+    label {
+      display: block;
+      margin: 14px 0;
+    }
+
+    /* поля формы */
+    input:not([type=checkbox]):not([type=hidden]) {
+      display: block;
+      width: 95%;
+      max-width: 600px;
+      padding: 9px;
+      font: inherit;
+    }
+
+    textarea {
+      display: block;
+      width: 95%;
+      max-width: 600px;
+      padding: 9px;
+      font: inherit;
+    }
+
+    select {
+      display: block;
+      width: 95%;
+      max-width: 600px;
+      padding: 9px;
+      font: inherit;
+    }
+
+    /* поля формы */
+    fieldset {
+      margin: 16px 0;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+
+    /* уведомления и ошибки */
+    .notice {
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff2cc;
+    }
+
+    /* изображение викторины */
+    img {
+      max-width: 100%;
+    }
+
+    /* состояние и подключение к игре */
+    .pin {
+      font-size: 36px;
+      letter-spacing: 5px;
+    }
+
+    /* верхняя панель */
+    .quiz-index nav {
+      text-align: center;
+    }
+
+    .quiz-index main {
+      text-align: center;
+    }
+
+/* войти в игру */
+.position-base-play {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-play {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-play {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* мои викторины */
+.position-base-quizzes {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-quizzes {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-quizzes {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* вход создателя */
+.position-base-login {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-login {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-login {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* регистрация */
+.position-base-register {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-register {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-register {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+
+/* выход */
+.position-base-logout {
+  margin: 8px 0;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-base-logout {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-base-logout {
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+</style>
+</head>
+
+<body data-page="{{ request.endpoint }}" class="{{ 'quiz-index' if request.endpoint == 'quiz.index' else '' }}">
+  <!-- верхняя панель -->
+<!-- верхняя панель -->
+  <nav>
+    {% block navigation %}
+      <a class="position-base-play" href="{{ url_for('home') }}">Войти в игру</a>
+
+      {% if g.user %}
+        {% if request.endpoint != 'quiz.index' %}
+          <a class="position-base-quizzes" href="{{ url_for('quiz.index') }}">
+            Мои викторины
+          </a>
+        {% endif %}
+
+        <span>{{ g.user['FIRST_NAME'] }}</span>
+
+        <!-- кнопка выхода создателя -->
+        <form
+          class="logout-form"
+          method="post"
+          action="{{ url_for('auth.logout') }}"
+        >
+          <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+          >
+          <button class="position-base-logout" type="submit">Выход</button>
+        </form>
+      {% else %}
+        <a class="position-base-login" href="{{ url_for('auth.login') }}">Вход создателя</a>
+        <a class="position-base-register" href="{{ url_for('auth.register') }}">Регистрация</a>
+      {% endif %}
+    {% endblock %}
+  </nav>
+
+  <!-- уведомления -->
+  {% for message in get_flashed_messages() %}
+    <p class="notice">{{ message.rstrip('.') }}</p>
+  {% endfor %}
+
+  <!-- содержимое страницы -->
+<!-- общая страница и верхняя панель -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <link rel="stylesheet" href="{{ url_for('static', filename='shared-layout.css') }}">
+</body>
+</html>

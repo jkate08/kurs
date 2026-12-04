@@ -1,0 +1,360 @@
+{# окно входа создателя #}
+{% extends 'quiz_base.html' %}
+
+{% block title %}Вход создателя{% endblock %}
+
+{% block navigation %}
+  <!-- верхняя панель -->
+  <a class="home-button position-login-home" href="{{ url_for('home') }}">Главная</a>
+  <a class="register-button position-login-register-nav" href="{{ url_for('auth.register') }}">
+    Регистрация
+  </a>
+{% endblock %}
+
+{% block content %}
+<style>
+  
+  /* фон страницы */
+  body {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: #b7c6f5;
+    background-image: url("{{ url_for('static', filename='images/quiz-background.png') }}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #f3f0fc;
+    font-family: Arial, sans-serif;
+  }
+
+  /* верхняя панель */
+  nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0;
+    padding: 12px 24px;
+    border-radius: 0;
+    background: #57a8c07a;
+  }
+
+  /* окно страницы */
+  main {
+    margin: 0;
+    padding: 80px 20px 60px;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+  }
+
+  /* окно страницы */
+  .login-window {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 55px 45px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: #111111;
+  }
+
+  /* заголовки */
+  .login-title {
+    margin: 0 0 35px;
+    color: #f3f0fc;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* поля формы */
+  .login-field {
+    margin: 0;
+  }
+
+  /* поля формы */
+  .login-field + .login-field {
+    margin-top: 30px;
+  }
+
+  /* поля формы */
+  .login-window label {
+    display: block;
+    margin: 0 0 16px;
+    color: #f3f0fc;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  /* кнопки управления */
+  .login-window input:not([type=hidden]){
+    display: block;
+    width: 100%;
+    max-width: 330px;
+    height: 46px;
+    min-height: 46px;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+  }
+
+  /* поля формы */
+  .login-window input:not([type=hidden]) {
+    border: 1px solid #454254;
+    background: #262938;
+    color: #f3f0fc;
+    text-align: center;
+    caret-color: #f3f0fc;
+  }
+
+  /* поля формы */
+  .login-window input:not([type=hidden]):focus {
+    border-color: #454254;
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* оформление элементов страницы */
+  .auth-links {
+    margin: 28px 0 0;
+    color: #f3f0fc;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* уведомления и ошибки */
+  .notice {
+    max-width: 500px;
+    margin: 20px auto 0;
+    box-sizing: border-box;
+    color: #30253f;
+    text-align: center;
+  }
+
+  /* оформление на небольшом экране */
+  @media (max-width: 480px) {
+    nav {
+      gap: 10px;
+      padding: 12px;
+    }
+
+    /* окно страницы */
+    main {
+      padding: 45px 16px;
+    }
+
+    /* окно страницы */
+    .login-window {
+      padding: 40px 24px;
+    }
+
+    /* поля формы */
+    .login-window label {
+      font-size: 20px;
+    }
+  }
+
+/* главная */
+.position-login-home {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-login-home {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-login-home {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  border-color: white;
+  background: transparent;
+}
+@media (max-width: 480px) {
+  .position-login-home {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-login-home:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-login-home:hover {
+  border-color: #60bf54;
+}
+
+/* регистрация в верхней панели */
+.position-login-register-nav {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-login-register-nav {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-login-register-nav {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #60bf54;
+}
+@media (max-width: 480px) {
+  .position-login-register-nav {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-login-register-nav:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.position-login-register-nav:hover {
+  background: #50aa45;
+}
+
+/* регистрация под формой */
+.position-login-register-link {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  color: #60bf54;
+}
+.position-login-register-link:hover {
+  color: #83d779;
+}
+
+/* войти */
+.position-login-submit {
+  font: inherit;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  margin: 50px auto 0;
+  border: none;
+  background: #60bf54;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.position-login-submit:hover {
+  background: #50aa45;
+}
+.position-login-submit:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+</style>
+
+<!-- форма входа -->
+<!-- блок страницы -->
+<section class="login-window">
+  <h1 class="login-title">Вход</h1>
+
+  <!-- форма входа создателя -->
+  <form method="post"
+
+
+action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="login-field">
+      <label for="email">Электронная почта</label>
+      <input
+        type="email"
+        name="email"
+        id="email"
+        maxlength="100"
+        autocomplete="username"
+        value="{{ request.form.get('email', '') }}"
+        required
+      >
+    </div>
+
+    <div class="login-field">
+      <label for="password">Пароль</label>
+      <input
+        type="password"
+        name="password"
+        id="password"
+        autocomplete="current-password"
+        required
+      >
+    </div>
+
+    <button class="position-login-submit" type="submit">Войти</button>
+  </form>
+
+  <p class="auth-links">
+    Нет аккаунта?
+    <a class="position-login-register-link" href="{{ url_for('auth.register') }}">Регистрация</a>
+  </p>
+</section>
+{% endblock %}

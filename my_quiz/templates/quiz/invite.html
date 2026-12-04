@@ -1,0 +1,965 @@
+{# окно управления викториной #}
+{% extends 'quiz_base.html' %}
+
+{% block title %}Приглашение игроков{% endblock %}
+
+{% block navigation %}
+  <!-- верхняя панель -->
+  <a class="quizzes-link position-invite-quizzes" href="{{ url_for('quiz.index') }}">
+    Мои викторины
+  </a>
+
+  <a class="play-link position-invite-play" href="{{ url_for('home') }}">
+    Войти в игру
+  </a>
+
+  <div class="creator-menu">
+    <span class="creator-name">
+      {{ g.user['FIRST_NAME'] }}
+    </span>
+
+    <!-- кнопка выхода создателя -->
+    <form
+      class="exit-form"
+      method="post"
+      action="{{ url_for('auth.logout') }}"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="position-invite-logout" type="submit">Выход</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block content %}
+<style>
+/* таблица результатов */
+.creator-results .rating-scroll { width: 100%; overflow-x: auto; }
+/* таблица результатов */
+.creator-results .rating-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+/* таблица результатов */
+.creator-results .rating-table th { padding: 12px 8px; border-bottom: 1px solid #e5dff2; }
+
+.creator-results .rating-table td { padding: 12px 8px; border-bottom: 1px solid #e5dff2; }
+/* таблица результатов */
+.creator-results .rating-table th { background: #f2edf8; color: #30253f; }
+/* уведомления и ошибки */
+.creator-results .pending-note { color: #71697d; font-size: 14px; }
+/* список подключившихся участников */
+.quiz-participants { margin: 24px 0; padding: 16px; border: 1px solid #e5dff2; border-radius: 8px; text-align: left; }
+/* заголовок списка участников */
+.quiz-participants h3 { margin: 0 0 12px; color: #69459a; font-size: 16px; }
+/* имена участников */
+.participants-list { margin: 0; padding-left: 24px; line-height: 1.6; overflow-wrap: anywhere; }
+/* пустой список участников */
+.participants-empty { margin: 0; color: #71697d; font-size: 14px; line-height: 1.5; }
+</style>
+<style>
+  
+  /* фон страницы */
+  body {
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: #b7c6f5;
+    background-image: url("{{ url_for('static', filename='images/quiz-background.png') }}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    font-family: Arial, sans-serif;
+  }
+
+  /* верхняя панель */
+  nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    margin: 0;
+    padding: 12px 24px;
+    border-radius: 0;
+    background: #57a8c07a;
+  }
+
+  /* имя создателя и выход */
+  .creator-menu {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    color: white;
+  }
+
+  /* имя создателя и выход */
+  .creator-name {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  /* блоки формы */
+  .exit-form {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  /* уведомления и ошибки */
+  .notice {
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin: 24px auto;
+    padding: 12px 24px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: #fff2cc;
+    color: #30253f;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* окно страницы */
+  main {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 24px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: white;
+    color: #242238;
+  }
+
+  /* заголовки */
+  h1 {
+    overflow-wrap: anywhere;
+  }
+
+  /* состояние и подключение к игре */
+  .join-address {
+    overflow-wrap: anywhere;
+  }
+
+
+
+
+  /* блоки формы */
+  .reset-form {
+    margin-top: 24px;
+  }
+
+  /* оформление элементов страницы */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* оформление на небольшом экране */
+  @media (max-width: 700px) {
+    nav {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    /* имя создателя и выход */
+    .creator-menu {
+      grid-column: 1;
+      justify-self: end;
+    }
+
+    /* окно страницы */
+    main {
+      margin: 24px 16px;
+      padding: 20px;
+    }
+  }
+
+  /* окно страницы */
+  main { max-width: 1000px; padding: 0; }
+  /* окно страницы */
+  .invite-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  /* окно страницы */
+  .quiz-main { min-width: 0; padding: 28px; box-sizing: border-box; text-align: center; }
+
+  .quiz-access { min-width: 0; padding: 28px; box-sizing: border-box; text-align: center; }
+  /* окно страницы */
+  .quiz-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+    gap: 14px;
+  }
+  /* описание и текущий вопрос */
+  .quiz-overview { grid-column: 1 / -1; grid-row: 1; padding-bottom: 10px; }
+  /* окно страницы */
+  .quiz-main h1 { margin-top: 0; }
+  /* изображение викторины */
+  .quiz-overview img { display: block; width: 100%; max-width: 450px; height: auto; margin: 0 auto; border-radius: 10px; }
+  /* оформление элементов страницы */
+  .quiz-access { border-left: 1px solid #e5dff2; }
+  /* заголовки */
+  .quiz-access h2 { margin-top: 0; }
+  /* кнопки управления */
+  .game-controls { display: contents; }
+
+  
+  
+  /* блоки формы */
+  .reset-form { grid-column: 1 / -1; }
+
+
+  /* оформление на небольшом экране */
+  @media(max-width:700px) { .invite-layout { grid-template-columns: 1fr; } /* оформление элементов страницы */
+.quiz-access { border-left: 0; border-top: 1px solid #e5dff2; } }
+
+  /* вопросы и варианты ответов */
+  #creator-question-area { text-align: left; }
+  /* номер вопроса */
+  .creator-question-progress { margin: 0 0 18px; color: #625d70; font-weight: 600; }
+  /* вопросы и варианты ответов */
+  .creator-question h2 { margin: 0 0 24px; font-size: 25px; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+  /* вопросы и варианты ответов */
+  .creator-answer { padding: 15px 18px; margin: 12px 0; border: 1px solid #bdb7cd; border-radius: 8px; overflow-wrap: anywhere; }
+  /* вопросы и варианты ответов */
+  .creator-answer p { margin: 8px 0 0; }
+  /* вопросы и варианты ответов */
+  .creator-answer.correct-answer { border-color: #60bf54; background: #eaf6e7; }
+  /* оформление элементов страницы */
+  .creator-explanation { margin-top: 22px; line-height: 1.5; overflow-wrap: anywhere; }
+  /* оформление элементов страницы */
+  .creator-phase { text-align: center; color: #625d70; line-height: 1.5; }
+  /* таймер игры */
+  #game-timer { color: #000; }
+
+  #timer-value { color: #000; }
+  /* таймер игры */
+  #timer-value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* мои викторины */
+.position-invite-quizzes {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-invite-quizzes {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-invite-quizzes {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  grid-column: 1;
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .position-invite-quizzes {
+    grid-column: 1;
+    justify-self: center;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-invite-quizzes:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.position-invite-quizzes:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+
+/* войти в игру */
+.position-invite-play {
+  color: #5939af;
+  display: inline-block;
+  margin-right: 18px;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-invite-play {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-invite-play {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  grid-column: 2;
+}
+@media (max-width: 700px) {
+  .position-invite-play {
+    grid-column: 1;
+    justify-self: center;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-invite-play:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.position-invite-play:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+
+/* редактировать вопросы */
+.position-invite-edit-questions {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  color: #69459a;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.position-invite-edit-questions:hover {
+  background: #f2edf8;
+}
+.position-invite-edit-questions {
+  border: 1px solid #896bb0;
+  background: transparent;
+  border-color: #896bb0;
+  color: #896bb0;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+  grid-column: 1;
+  grid-row: 2;
+}
+.position-invite-edit-questions:hover {
+  background: #f2edf8;
+}
+
+/* изменить настройки */
+.position-invite-edit-settings {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  color: #69459a;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.position-invite-edit-settings:hover {
+  background: #f2edf8;
+}
+.position-invite-edit-settings {
+  border: 1px solid #896bb0;
+  background: transparent;
+  border-color: #896bb0;
+  color: #896bb0;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+  grid-column: 2;
+  grid-row: 2;
+}
+.position-invite-edit-settings:hover {
+  background: #f2edf8;
+}
+
+/* удалить викторину */
+.position-invite-delete {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  border-color: #b54a5b;
+  color: #9c3041;
+}
+.position-invite-delete:hover {
+  background: #f2edf8;
+}
+.position-invite-delete {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+  grid-column: 1;
+  grid-row: 3;
+}
+
+/* участники ответы и статистика */
+.position-invite-statistics {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  color: #69459a;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.position-invite-statistics:hover {
+  background: #f2edf8;
+}
+.position-invite-statistics {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+  background: #896bb0;
+  color: #fff;
+  border: 1px solid #896bb0;
+}
+.position-invite-statistics:hover {
+  background: #785a9f;
+}
+
+/* ссылка подключения */
+.position-invite-join-link {
+  color: #5939af;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: block;
+  padding: 12px;
+  background: #f8f6fc;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+/* выход */
+.position-invite-logout {
+  margin: 8px 0;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  .position-invite-logout {
+    padding: 0 10px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+.position-invite-logout {
+  position: relative;
+  left: 0px;
+  top: 0px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .position-invite-logout {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+.position-invite-logout:hover {
+  border-color: #60bf54;
+  background: transparent;
+  text-decoration: none;
+}
+.position-invite-logout:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* открыть вход участников */
+.position-invite-open {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  width: 100%;
+  height: 100%;
+  border-color: #60bf54;
+  background: #60bf54;
+  color: white;
+  grid-column: 2;
+  grid-row: 3;
+}
+.position-invite-open:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-invite-open:hover {
+  border-color: #50aa45;
+  background: #50aa45;
+}
+.position-invite-open {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+  border: 1px solid #60bf54;
+  background: transparent;
+  color: #388d30;
+}
+.position-invite-open:hover {
+  background: #eef8ec;
+}
+
+/* закрыть вход */
+.position-invite-close {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5939af;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  width: 100%;
+  height: 100%;
+}
+.position-invite-close:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-invite-close:hover {
+  background: #f2edf8;
+}
+.position-invite-close {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+}
+
+/* завершить игру */
+.position-invite-finish {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  width: 100%;
+  height: 100%;
+  border-color: #b54a5b;
+  background: transparent;
+  color: #9c3041;
+  grid-column: 1;
+  grid-row: 3;
+}
+.position-invite-finish:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-invite-finish:hover {
+  background: #fff0f2;
+}
+.position-invite-finish {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+}
+
+/* начать игру сейчас */
+.position-invite-start {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+  width: 100%;
+  height: 100%;
+  grid-column: 2;
+  grid-row: 3;
+  border-color: #60bf54;
+  background: #60bf54;
+  color: white;
+}
+.position-invite-start:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-invite-start {
+  margin-left: auto;
+}
+.position-invite-start:hover {
+  border-color: #50aa45;
+  background: #50aa45;
+}
+.position-invite-start {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+}
+
+/* подготовить повторную игру */
+.position-invite-reset {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  border: 1px solid #896bb0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5939af;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  left: 0px;
+  top: 0px;
+}
+.position-invite-reset:focus-visible {
+  outline: 2px solid #896bb0;
+  outline-offset: 3px;
+}
+.position-invite-reset:hover {
+  background: #f2edf8;
+}
+.position-invite-reset {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font: 600 16px/1.4 Arial, sans-serif;
+  text-align: center;
+  border: 1px solid #60bf54;
+  background: transparent;
+  color: #60bf54;
+}
+.position-invite-reset:hover {
+  border: 1px solid #60bf54;
+  background: transparent;
+  color: #60bf54;
+}
+</style>
+
+<!-- приглашение игроков -->
+<div class="invite-layout">
+<!-- блок страницы -->
+  <section class="quiz-main">
+<div class="quiz-overview">
+<h1>{{ quiz['TITLE'] }}</h1>
+
+<div data-states="draft waiting finished"
+  {% if quiz['STATUS'] | trim not in ('draft', 'waiting', 'finished') %}hidden{% endif %}>
+{% if quiz['COVER_PATH'] %}
+  <img
+    width="450"
+    src="{{ url_for('quiz.cover', filename=quiz['COVER_PATH'].split('/')[-1]) }}"
+    alt="Обложка викторины"
+  >
+{% else %}
+  <img class="quiz-placeholder" width="450"
+    src="{{ url_for('static', filename='images/quiz-placeholder.png') }}"
+    alt="Обложка не добавлена">
+{% endif %}
+
+<p>{{ quiz['DESCRIPTION'] or '' }}</p>
+
+</div>
+<!-- текущий вопрос создателя -->
+<div id="creator-question-area" aria-live="polite"></div>
+<!-- кнопки управления викториной -->
+</div>
+<!-- управление игрой -->
+<form
+  id="admission-form" class="game-controls"
+  method="post"
+  action="{{ url_for('quiz.admission', quiz_id=quiz['ID']) }}"
+>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <!-- открыть вход участников -->
+  <button class="position-invite-open" name="action" value="open"
+    data-states="draft"
+    {% if quiz['STATUS'] | trim != 'draft' %}hidden{% endif %}
+  >
+    Открыть вход участников
+  </button>
+
+  <!-- закрыть вход -->
+  <button class="position-invite-close" name="action" value="close"
+    data-states="waiting"
+    {% if quiz['STATUS'] | trim != 'waiting' %}hidden{% endif %}
+  >
+    Закрыть вход
+  </button>
+
+  <!-- завершить игру -->
+  <button class="position-invite-finish" name="action" value="finish"
+    data-states="waiting countdown question reveal"
+    {% if quiz['STATUS'] | trim not in ('waiting', 'countdown', 'question', 'reveal') %}hidden{% endif %}
+  >
+    Завершить игру
+  </button>
+
+  <button class="position-invite-start"
+    name="action"
+    value="start"
+    data-states="waiting"
+    {% if quiz['STATUS'] | trim != 'waiting' %}hidden{% endif %}
+  >
+    Начать игру сейчас
+  </button>
+</form>
+
+<form
+  class="reset-form"
+  method="post"
+  action="{{ url_for('quiz.admission', quiz_id=quiz['ID']) }}"
+  data-states="finished"
+  {% if quiz['STATUS'] | trim != 'finished' %}hidden{% endif %}
+>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+
+
+  <label>
+    <input type="checkbox" name="confirm" value="yes" required>
+    Подтверждаю сброс участников и ответов
+  </label>
+
+  <button class="position-invite-reset" name="action" value="reset">
+    Подготовить повторную игру
+  </button>
+</form>
+
+{% if quiz['START_MODE'] | trim == 'scheduled' %}
+  {% set edit_states = 'draft waiting finished' %}
+{% else %}
+  {% set edit_states = 'draft finished' %}
+{% endif %}
+<a class="action-button edit-questions position-invite-edit-questions"
+  data-states="{{ edit_states }}"
+  {% if quiz['STATUS'] | trim not in edit_states.split() %}hidden{% endif %}
+  href="{{ url_for('questions.editor', quiz_id=quiz['ID']) }}">
+  Редактировать вопросы
+</a>
+
+<a class="action-button edit-settings position-invite-edit-settings"
+  data-states="{{ edit_states }}"
+  {% if quiz['STATUS'] | trim not in edit_states.split() %}hidden{% endif %}
+  href="{{ url_for('quiz.edit', quiz_id=quiz['ID']) }}">
+  Изменить настройки
+</a>
+
+<a class="action-button button-red position-invite-delete"
+  data-states="draft finished"
+  {% if quiz['STATUS'] | trim not in ('draft', 'finished') %}hidden{% endif %}
+  href="{{ url_for('quiz.delete', quiz_id=quiz['ID']) }}">
+  Удалить викторину
+</a>
+
+    <a class="action-button statistics-button position-invite-statistics" href="{{ url_for('statistics.index', quiz_id=quiz['ID']) }}">Участники, ответы и статистика</a>
+  </section>
+  <!-- код и ссылка подключения -->
+  <section class="quiz-access"><h2>Подключение к игре</h2>
+<p>
+  Состояние:
+  <strong id="game-status">
+    {{ quiz['STATUS'] | status_ru }}
+  </strong>
+</p>
+
+<p class="pin">{{ quiz['PIN_CODE'] }}</p>
+
+<img
+  width="220"
+  src="{{ url_for('quiz.qr', quiz_id=quiz['ID']) }}"
+  alt="QR-код подключения"
+>
+
+<!-- список подключившихся участников -->
+<div id="quiz-participants" class="quiz-participants" aria-live="polite">
+  {% include 'quiz/participants.html' %}
+</div>
+
+<p class="join-address">
+  <a class="position-invite-join-link" href="{{ join_url }}">{{ join_url }}</a>
+</p>
+
+<p id="game-timer" hidden>
+  <span id="timer-label">До следующего этапа:</span>
+  <strong id="timer-value">0</strong> с.
+</p>
+
+<p id="timer-error" role="status"></p>
+
+</section></div>
+<!-- адрес обновления игрового экрана -->
+<div
+  id="timer-settings"
+  data-url="{{ url_for('timer.creator_state', quiz_id=quiz['ID']) }}"
+  data-status="{{ quiz['STATUS'] | trim }}"
+></div>
+
+<script
+  src="{{ url_for('static', filename='timer.js') }}"
+
+
+defer
+></script>
+{% endblock %}

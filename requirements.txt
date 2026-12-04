@@ -1,0 +1,7 @@
+# библиотеки для работы приложения
+Flask
+Werkzeug
+fdb
+Pillow
+qrcode
+gunicorn
